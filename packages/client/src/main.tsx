@@ -1,0 +1,208 @@
+import "@fontsource/barlow-condensed/latin-700.css";
+import "@fontsource/space-grotesk/latin-400.css";
+import "@fontsource/space-grotesk/latin-500.css";
+import "@fontsource/space-grotesk/latin-700.css";
+import "./style.css";
+
+import { createRoot } from "react-dom/client";
+import { lazy, Suspense, useState } from "react";
+import { applyAction, cellName, createGame, legalMoves, openRouteLength, otherSide, WALL_TYPES } from "@obelisk/engine";
+import type { Action, Axis, Game, Refusal, Side, WallType } from "@obelisk/engine";
+import { playCue } from "./audio";
+
+const Board = lazy(() => import("./Board").then(({ Board }) => ({ default: Board })));
+const SIDE = ["Ember", "Tide"] as const;
+const WALLS: Record<WallType, { title: string; text: string }> = {
+  stone: { title: "Stone", text: "Permanent barrier" },
+  phantom: { title: "Phantom", text: "Fades after two rival turns" },
+  gate: { title: "Phase Gate", text: "Owner crosses once" },
+};
+const REFUSALS: Record<Refusal, string> = {
+  move: "Choose one of the marked moves.",
+  bounds: "Place the wall inside the board.",
+  stock: "That wall type is spent.",
+  collision: "Walls cannot overlap or cross.",
+  route: "Both players need an open route to their goal.",
+  finished: "Start a rematch to play again.",
+};
+
+type Entry = { turn: number; side: Side; text: string };
+type Match = { game: Game; entries: Entry[]; message: string };
+
+function startMatch(first: Side): Match {
+  return { game: createGame(first), entries: [], message: "Reach the opposite edge first." };
+}
+
+function PawnMark({ side }: { side: Side }) {
+  return <span aria-hidden="true" className={`pawn-mark side-${side}`} />;
+}
+
+function PlayerPanel({ side, game }: { side: Side; game: Game }) {
+  const active = game.winner === null && game.turn === side;
+  const stock = game.players[side].stock;
+  const total = Object.values(stock).reduce((sum, count) => sum + count, 0);
+  return (
+    <div className={`player-panel side-${side}${active ? " active" : ""}`}>
+      <div className="player-details">
+        <PawnMark side={side} />
+        <div><strong>{SIDE[side]}</strong><span>Goal · {side === 0 ? "north" : "south"}</span></div>
+      </div>
+      <div className="wall-count"><strong>{total}</strong><span>{total === 1 ? "wall" : "walls"}</span></div>
+    </div>
+  );
+}
+
+function App() {
+  const [starter, setStarter] = useState<Side>(0);
+  const [match, setMatch] = useState(() => startMatch(0));
+  const [selected, setSelected] = useState<WallType | null>(null);
+  const [axis, setAxis] = useState<Axis>("horizontal");
+  const [sound, setSound] = useState(true);
+  const [resetPrompt, setResetPrompt] = useState(false);
+  const { game, message, entries } = match;
+  const { turn, winner } = game;
+  const activePlayer = game.players[turn];
+  const steps = legalMoves(game);
+
+  function takeTurn(action: Action) {
+    if (resetPrompt || winner !== null) return;
+    const result = applyAction(game, action);
+    if (!result.ok) {
+      setMatch({ ...match, message: REFUSALS[result.reason] });
+      if (sound) playCue("invalid");
+      return;
+    }
+    const rival = otherSide(turn);
+    const detour = action.type === "wall"
+      ? openRouteLength(result.game, rival) - openRouteLength(game, rival)
+      : 0;
+    const description = action.type === "move"
+      ? `Moved to ${cellName(action.to)}${result.gatesLocked ? " · gate locked" : ""}`
+      : `${WALLS[action.kind].title} at ${cellName(action.wall)} · ${action.wall.axis === "horizontal" ? "H" : "V"}`;
+    const feedback = [
+      detour >= 4 ? `Detour · +${detour} steps for ${SIDE[rival]}.` : "",
+      result.gatesLocked > 0 ? "Phase Gate locked." : "",
+      result.expired > 0 ? "Phantom wall faded." : "",
+    ].filter(Boolean).join(" ");
+
+    setMatch({
+      game: result.game,
+      entries: [{ turn: result.game.turnsPlayed, side: turn, text: description }, ...entries].slice(0, 3),
+      message: result.game.winner !== null ? `${SIDE[turn]} reached the opposite edge.` : feedback || description,
+    });
+    setSelected(null);
+    if (sound) playCue(result.game.winner !== null ? "victory" : detour >= 4 ? "detour" : action.type === "wall" ? "wall" : "step");
+  }
+
+  function reset(alternate: boolean) {
+    const first = alternate ? otherSide(starter) : starter;
+    setStarter(first);
+    setMatch(startMatch(first));
+    setSelected(null);
+    setAxis("horizontal");
+    setResetPrompt(false);
+  }
+
+  const title = winner === null ? `${SIDE[turn]} to play` : `${SIDE[winner]} wins`;
+
+  return (
+    <div className="shell">
+      <header className="site-header">
+        <div className="brand"><span className="brand-symbol" aria-hidden="true" /><span>OBELISK</span></div>
+        <button className="header-button" type="button" aria-pressed={sound} onClick={() => setSound(!sound)}>
+          <span aria-hidden="true" className={`sound-signal${sound ? "" : " muted"}`}><i /><i /><i /></span>
+          Sound {sound ? "on" : "off"}
+        </button>
+      </header>
+
+      <main>
+        <div className="intro">
+          <p className="eyebrow">LOCAL TWO-PLAYER</p>
+          <h1>ARSENAL DUEL</h1>
+          <p>Move your pawn or place a wall each turn.</p>
+        </div>
+        <div className="match-layout">
+          <section className="arena" aria-label="Match">
+            <PlayerPanel side={1} game={game} />
+            <Suspense fallback={<div className="board-viewport"><p className="board-placeholder">Preparing the board…</p></div>}>
+              <Board game={game} steps={steps} selected={selected} axis={axis}
+                onMove={(to) => takeTurn({ type: "move", to })}
+                onWall={(wall) => { if (selected) takeTurn({ type: "wall", wall, kind: selected }); }}
+                onRotate={() => { if (selected) setAxis(axis === "horizontal" ? "vertical" : "horizontal"); }}
+                onCancel={() => setSelected(null)}
+              />
+            </Suspense>
+            <PlayerPanel side={0} game={game} />
+          </section>
+
+          <aside className="controls" aria-label="Turn controls">
+            <section className={`turn-panel side-${turn}`} aria-live="polite" aria-atomic="true">
+              <p className="eyebrow">{winner === null ? `TURN ${game.turnsPlayed + 1}` : "MATCH COMPLETE"}</p>
+              <h2>{title}</h2>
+              <p className="feedback">{message}</p>
+              {winner !== null && <button className="rematch" type="button" onClick={() => reset(true)}>Rematch <span aria-hidden="true">↗</span></button>}
+            </section>
+            <section className="action-panel" aria-label="Choose an action">
+              <div className="panel-heading">
+                <h2>Arsenal</h2>
+                <button type="button" className="subtle" aria-pressed={selected === null} onClick={() => setSelected(null)} disabled={winner !== null}>Move pawn</button>
+              </div>
+              <div className="wall-options">
+                {WALL_TYPES.map((kind) => (
+                  <button className={`wall-option side-${turn}`} type="button" key={kind}
+                    aria-pressed={selected === kind} disabled={activePlayer.stock[kind] === 0 || winner !== null}
+                    onClick={() => setSelected(selected === kind ? null : kind)}>
+                    <span className={`wall-icon ${kind}`} aria-hidden="true"><i /><i /></span>
+                    <span className="wall-copy"><strong>{WALLS[kind].title}</strong><small>{WALLS[kind].text}</small></span>
+                    <span className="stock" aria-label={`${activePlayer.stock[kind]} remaining`}>{activePlayer.stock[kind]}</span>
+                  </button>
+                ))}
+              </div>
+              {selected && (
+                <div className="axis-picker" aria-label="Wall orientation">
+                  <button type="button" aria-pressed={axis === "horizontal"} onClick={() => setAxis("horizontal")}>Horizontal</button>
+                  <button type="button" aria-pressed={axis === "vertical"} onClick={() => setAxis("vertical")}>Vertical</button>
+                </div>
+              )}
+              <p className="action-help" id="board-help">{selected
+                ? "Tap or drag over a groove and release to place. Keyboard · arrows, Enter, R to rotate."
+                : "Tap a marked tile to move. Keyboard · arrows and Enter."}</p>
+            </section>
+
+            <section className="history-panel" aria-label="Recent turns">
+              <div className="panel-heading"><h2>Recent turns</h2>
+                {game.turnsPlayed > 0 && winner === null && <button className="subtle" type="button" onClick={() => setResetPrompt(true)}>Restart</button>}
+              </div>
+              {resetPrompt ? <div className="confirm-reset">
+                <p>Restart this duel?</p>
+                <button type="button" className="subtle" onClick={() => reset(false)}>Restart duel</button>
+                <button type="button" className="subtle" onClick={() => setResetPrompt(false)}>Keep playing</button>
+              </div> : entries.length ? (
+                <ol className="history">
+                  {entries.map((entry) => <li key={entry.turn}>
+                    <span className="history-index">{String(entry.turn).padStart(2, "0")}</span>
+                    <PawnMark side={entry.side} />
+                    <span><span className="sr-only">{SIDE[entry.side]}. </span>{entry.text}</span>
+                  </li>)}
+                </ol>
+              ) : <p className="empty-history">Moves and walls appear here.</p>}
+            </section>
+          </aside>
+        </div>
+        <details className="rules">
+          <summary>How to play</summary>
+          <ul>
+            <li>Each turn, move once or place one wall. Ember aims north and Tide aims south.</li>
+            <li>Move orthogonally. Jump past an adjacent rival when the way is open, or around them if the straight jump is blocked.</li>
+            <li>Both players must always have an open route to their goal even if every wall is treated as solid.</li>
+            <li>Your Phantom wall lets you through and disappears after two completed rival turns. Crossing your Phase Gate locks it for both players.</li>
+          </ul>
+        </details>
+      </main>
+    </div>
+  );
+}
+
+const root = document.getElementById("root");
+if (!root) throw new Error("Obelisk root element is missing.");
+createRoot(root).render(<App />);

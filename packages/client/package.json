@@ -1,0 +1,28 @@
+{
+  "name": "@obelisk/client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@obelisk/engine": "0.1.0",
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@fontsource/barlow-condensed": "^5.2.8",
+    "@fontsource/space-grotesk": "^5.2.10",
+    "pixi.js": "^8.23.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.1",
+    "vite": "^8.4.0"
+  }
+}
