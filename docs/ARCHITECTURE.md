@@ -64,7 +64,7 @@
 ## 3. Engine design
 
 - **Reference engine** (`rules.ts`): immutable `Game` objects that are easy to read and test. It is used by the UI and the server. This is the code the prototype already has.
-- **Fast engine** (`bot/fastBoard.ts`, P2-01): a mutable typed-array board with make/unmake moves, incremental route checks and Zobrist hashing, used only by bots and analysis. A fuzz test plays 10,000 random games through both engines and asserts identical legal-move sets and results. If they disagree, the reference engine is right.
+- **Fast engine** (`bot/fastBoard.ts`, P2-01): a mutable typed-array board with make/unmake moves, incremental route checks and Zobrist hashing, used only by bots and analysis. The default tests cross-check 1,000 seeded games, with 10,000 available through `OBELISK_FUZZ_FULL=1`. They compare pawn moves, walls, route lengths, results, and the restored state after each undo. If they disagree, the reference engine is right.
 - **Route queries** (`paths.ts` and `walls.ts`): shortest paths count cells through solid walls and ignore pawns. Wall previews measure the placement before advancing any Phantom counters. A refused preview returns the current route lengths and path.
 - **Determinism:** no `Math.random` and no `Date` in the engine. Anything random takes a seeded PRNG (`mulberry32`) as a parameter.
 - **Versioning:** `RULES_VERSION` is stored in every match record. Old records replay with the rules they were played under.

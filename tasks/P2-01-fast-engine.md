@@ -24,14 +24,16 @@ Bots search thousands of positions per move. The readable immutable engine is to
 
 ## Acceptance (all must be true)
 
-- [ ] Fuzz cross-check passes (1,000 games in CI)
-- [ ] make/unmake restores the exact state and hash (property test)
-- [ ] At least 10× faster than the reference engine on the depth-2 benchmark (log both)
-- [ ] Both Classic and Arsenal supported
+- [x] Fuzz cross-check passes (1,000 games in CI)
+- [x] make/unmake restores the exact state and hash (property test)
+- [x] At least 10× faster than the reference engine on the depth-2 benchmark (log both)
+- [x] Both Classic and Arsenal supported
 
 ## Notes for the agent
 
 If fast and reference engines disagree, the reference engine and RULES.md are right. Never 'fix' the reference engine to match the fast one without a RULES.md discussion.
+
+The default checks compare 1,000 seeded duels. Set `OBELISK_FUZZ_FULL=1` when running the tests to compare 10,000.
 
 ## Pon's phone check
 
