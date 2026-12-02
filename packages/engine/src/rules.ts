@@ -7,18 +7,17 @@ import {
   inside,
   otherSide,
   sameCell,
-  wallEdges,
 } from "./geometry.ts";
 import { positionSnapshot } from "./hash.ts";
-import { routeLength } from "./paths.ts";
-import { WALL_TYPES } from "./types.ts";
+import { blockedRoutes, routeLength } from "./paths.ts";
+import { RULE_SETS } from "./ruleSets.ts";
+import { hasLegalWall, wallRefusal } from "./walls.ts";
 import type {
   Action,
   Cell,
   Game,
   GameResult,
   Player,
-  Refusal,
   Result,
   RuleSet,
   Side,
@@ -26,12 +25,6 @@ import type {
   WallAnchor,
   WallType,
 } from "./types.ts";
-
-/** The starting inventories for Classic and Arsenal duels. */
-export const RULE_SETS: Readonly<Record<RuleSet["id"], RuleSet>> = {
-  classic: { id: "classic", stock: { stone: 10, phantom: 0, gate: 0 } },
-  arsenal: { id: "arsenal", stock: { stone: 8, phantom: 1, gate: 1 } },
-};
 
 type GameOptions = { ruleSet?: RuleSet["id"]; first?: Side };
 
@@ -72,7 +65,8 @@ function moves(game: Game): Move[] {
   }
 
   function offer(to: Cell, ...crossings: (Wall | null)[]): boolean {
-    if (game.ruleSet === "arsenal" && !Number.isFinite(routeLength(to, turn, edges))) return false;
+    if (game.ruleSet === "arsenal" && !Number.isFinite(routeLength(to, turn, blockedRoutes(game))))
+      return false;
     options.push({ to, usedGates: crossings.filter((wall) => wall !== null) });
     return true;
   }
@@ -104,26 +98,6 @@ export function legalMoves(game: Game): Cell[] {
   return moves(game).map(({ to }) => to);
 }
 
-/** Returns the first wall-placement refusal, or null when placement is legal. */
-export function wallRefusal(game: Game, wall: WallAnchor, kind: WallType): Refusal | null {
-  if (game.result !== null) return "finished";
-  if (!inside(wall, BOARD_SIZE - 1) || (wall.axis !== "horizontal" && wall.axis !== "vertical"))
-    return "bounds";
-  if (RULE_SETS[game.ruleSet].stock[kind] === 0 || game.players[game.turn].stock[kind] <= 0) return "stock";
-
-  const [edgeA, edgeB] = wallEdges(wall);
-  const edges = indexEdges(game.walls);
-  const crossesWall = game.walls.some((placed) => sameCell(placed, wall) && placed.axis !== wall.axis);
-  if (edges.has(edgeA) || edges.has(edgeB) || crossesWall) return "collision";
-
-  const blocker = { ...wall, owner: game.turn, kind: "stone" } as const;
-  edges.set(edgeA, blocker);
-  edges.set(edgeB, blocker);
-  return game.players.every((player, side) => Number.isFinite(routeLength(player.at, side as Side, edges)))
-    ? null
-    : "route";
-}
-
 function makeWall(anchor: WallAnchor, owner: Side, kind: WallType): Wall {
   switch (kind) {
     case "stone":
@@ -138,18 +112,7 @@ function makeWall(anchor: WallAnchor, owner: Side, kind: WallType): Wall {
 /** Whether the player to move has a legal pawn move or wall placement. */
 export function hasLegalAction(game: Game): boolean {
   if (game.result !== null) return false;
-  if (moves(game).length > 0) return true;
-  const stock = game.players[game.turn].stock;
-  const kind = WALL_TYPES.find((kind) => stock[kind] > 0 && RULE_SETS[game.ruleSet].stock[kind] > 0);
-  if (!kind) return false;
-  for (let row = 0; row < BOARD_SIZE - 1; row++) {
-    for (let col = 0; col < BOARD_SIZE - 1; col++) {
-      for (const axis of ["horizontal", "vertical"] as const) {
-        if (!wallRefusal(game, { row, col, axis }, kind)) return true;
-      }
-    }
-  }
-  return false;
+  return moves(game).length > 0 || hasLegalWall(game);
 }
 
 type Turn = Omit<Extract<Result, { ok: true }>, "actions"> | Extract<Result, { ok: false }>;
