@@ -1,5 +1,7 @@
 # OBELISK product review
 
+> Written Dec 1, 2026 for the first prototype. The plan has since been refined in [VISION.md](VISION.md), [ROADMAP.md](ROADMAP.md) and [DECISIONS.md](DECISIONS.md); where they differ (for example Colyseus → Cloudflare Durable Objects, D-002), those files win.
+
 The 2027 blueprint makes its strongest case when it describes the choice between moving, buying exactly two turns with a Phantom, or setting up a one-use Phase Gate. Keep that choice at the center of the pitch and the first playtest. The wall types make players account for time and ownership as well as distance. Animating the consequences helps players understand those decisions and gives the game an identity that carries into puzzles, reviews, and clips.
 
 ## What the screenshots show
