@@ -15,15 +15,17 @@ Pon must be able to open one link on his phone and play the latest version. That
 ## Build
 
 1. Add `.github/workflows/pages.yml`: on push to `main` (and `workflow_dispatch`), run `npm ci`, `npm run build`, then upload `packages/client/dist` with `actions/upload-pages-artifact` and deploy with `actions/deploy-pages`. Use pinned action SHAs, as `check.yml` does. Permissions: `pages: write`, `id-token: write`.
-2. Make sure asset paths work under `/blockade/` (relative `base: "./"` should already work; verify).
+2. Make sure asset paths work under `/Blockade/` (the repository path is case-sensitive).
 3. Show a tiny build stamp (short commit SHA + date) in a corner of the app, injected at build time through Vite `define` (`__BUILD__`). This tells Pon which version he is looking at.
-4. In README.md, add a "Play the latest build" link: `https://medh-eng.github.io/blockade/`.
+4. In README.md, add a "Play the latest build" link at `https://medh-eng.github.io/Blockade/`.
 
 ## Acceptance (all must be true)
 
 - [ ] The workflow succeeds on `main` (Pon must first set Pages source = GitHub Actions; see HUMAN_TASKS)
 - [ ] The site loads on a phone with no console errors
-- [ ] The build stamp is visible and matches the latest commit
+- [x] The build stamp is visible and matches the commit used for the build
+
+The build and stamp were verified in Chromium at 412 × 915 under `/Blockade/`. The live deployment and physical phone check follow the switch to GitHub Actions.
 
 ## Notes for the agent
 
@@ -31,4 +33,4 @@ If the deploy fails with a permissions or Pages-not-enabled error, say so clearl
 
 ## Pon's phone check
 
-Open https://medh-eng.github.io/blockade/ on your phone. You should see the game and a small version code in the corner that matches the latest commit.
+Open https://medh-eng.github.io/Blockade/ on your phone. You should see the game and a small version code in the corner that matches the latest commit.

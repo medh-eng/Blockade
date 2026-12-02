@@ -82,6 +82,16 @@ p {
     #f7ab63 72% 100%
   );
 }
+.brand-text {
+  display: grid;
+}
+.build-stamp {
+  color: var(--quiet);
+  font-family: var(--mono);
+  font-size: smaller;
+  font-weight: normal;
+  letter-spacing: normal;
+}
 .header-button {
   min-height: 36px;
   display: flex;
