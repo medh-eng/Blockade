@@ -20,13 +20,17 @@ test("every scenario replays deterministically and keeps both routes open", () =
 });
 
 test("the fixtures show the intended wall types, diagonal jump, and match result", () => {
-  assert.equal(build("opening").turnsPlayed, 0);
+  const opening = build("opening");
+  assert.equal(opening.turnsPlayed, 0);
+  assert.equal(opening.ruleSet, "classic");
   assert.equal(build("midgame-walls").walls.length, 6);
   const moves = legalMoves(build("jump-available"));
   assert(moves.some(({ row, col }) => row === 3 && col === 3));
   assert(moves.some(({ row, col }) => row === 3 && col === 5));
   assert(!moves.some(({ row, col }) => row === 2 && col === 4));
-  const phantom = build("arsenal-phantom").walls[0];
+  const phantomGame = build("arsenal-phantom");
+  assert.equal(phantomGame.ruleSet, "arsenal");
+  const phantom = phantomGame.walls[0];
   assert(phantom.kind === "phantom" && phantom.enemyTurnsLeft === 1);
   const gate = build("arsenal-gate").walls[0];
   assert(gate.kind === "gate" && !gate.locked);

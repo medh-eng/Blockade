@@ -22,10 +22,10 @@ Ranked launches with Classic rules (DECISIONS D-003). The prototype engine only 
 
 ## Acceptance (all must be true)
 
-- [ ] Every test from the prototype still passes (moved, not weakened)
-- [ ] Classic and Arsenal both covered; at least 25 tests in total
-- [ ] Public API documented with TSDoc on every export in `index.ts`
-- [ ] No behaviour change for Arsenal
+- [x] Every test from the prototype still passes (moved, not weakened)
+- [x] Classic and Arsenal both covered; at least 25 tests in total
+- [x] Public API documented with TSDoc on every export in `index.ts`
+- [x] No behaviour change for Arsenal
 
 ## Out of scope
 

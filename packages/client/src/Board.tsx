@@ -268,7 +268,7 @@ export function Board(props: Props) {
       ref={mount}
       tabIndex={0}
       role="group"
-      aria-label="Arsenal game board"
+      aria-label={props.game.ruleSet === "classic" ? "Classic game board" : "Arsenal game board"}
       aria-describedby="board-help board-cursor"
       onKeyDown={onKeyDown}
       onFocus={(event) => {
