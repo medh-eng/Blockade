@@ -34,6 +34,7 @@ const REFUSALS: Record<Refusal, string> = {
   stock: "That wall type is spent.",
   collision: "Walls cannot overlap or cross.",
   route: "Both players need an open route to their goal.",
+  pass: "A turn only passes when there are no legal actions.",
   finished: "Start a rematch to play again.",
 };
 
@@ -51,7 +52,7 @@ function PawnMark({ side }: { side: Side }) {
 }
 
 function PlayerPanel({ side, game }: { side: Side; game: Game }) {
-  const active = game.winner === null && game.turn === side;
+  const active = game.result === null && game.turn === side;
   const stock = game.players[side].stock;
   const total = Object.values(stock).reduce((sum, count) => sum + count, 0);
   return (
@@ -81,13 +82,13 @@ function App({ scenario }: { scenario?: ScenarioState }) {
   const [sound, setSound] = useState(scenario?.ui.sound ?? true);
   const [resetPrompt, setResetPrompt] = useState<"restart" | RuleSetId | null>(null);
   const { game, message, entries } = match;
-  const { turn, winner, ruleSet } = game;
+  const { turn, result: outcome, ruleSet } = game;
   const activePlayer = game.players[turn];
   const steps = legalMoves(game);
   const wallKinds = WALL_TYPES.filter((kind) => RULE_SETS[ruleSet].stock[kind] > 0);
 
-  function takeTurn(action: Action) {
-    if (resetPrompt || winner !== null) return;
+  function takeTurn(action: Exclude<Action, { type: "pass" }>) {
+    if (resetPrompt || outcome !== null) return;
     const result = applyAction(game, action);
     if (!result.ok) {
       setMatch({ ...match, message: REFUSALS[result.reason] });
@@ -105,20 +106,32 @@ function App({ scenario }: { scenario?: ScenarioState }) {
       detour >= 4 ? `Detour · +${detour} steps for ${SIDE[rival]}.` : "",
       result.gatesLocked > 0 ? "Phase Gate locked." : "",
       result.expired > 0 ? "Phantom wall faded." : "",
+      result.actions.length > 1 ? "A player had no legal action and passed." : "",
     ]
       .filter(Boolean)
       .join(" ");
 
+    const firstTurn = game.turnsPlayed + 1;
+    const playedTurns = result.actions.map((played, index): Entry => ({
+      turn: firstTurn + index,
+      side: index % 2 === 0 ? turn : rival,
+      text: played.type === "pass" ? "Forced pass" : description,
+    }));
+
     setMatch({
       game: result.game,
-      entries: [{ turn: result.game.turnsPlayed, side: turn, text: description }, ...entries].slice(0, 3),
+      entries: [...playedTurns.reverse(), ...entries].slice(0, 3),
       message:
-        result.game.winner !== null ? `${SIDE[turn]} reached the opposite edge.` : feedback || description,
+        result.game.result?.reason === "repetition"
+          ? "The same position occurred three times."
+          : result.game.result?.reason === "goal"
+            ? `${SIDE[turn]} reached the opposite edge.`
+            : feedback || description,
     });
     setSelected(null);
     if (sound)
       playCue(
-        result.game.winner !== null
+        result.game.result?.reason === "goal"
           ? "victory"
           : detour >= 4
             ? "detour"
@@ -139,14 +152,19 @@ function App({ scenario }: { scenario?: ScenarioState }) {
 
   function changeRules(nextRuleSet: RuleSetId) {
     if (nextRuleSet === ruleSet) return;
-    if (game.turnsPlayed > 0 && winner === null) {
+    if (game.turnsPlayed > 0 && outcome === null) {
       setResetPrompt(nextRuleSet);
     } else {
       reset(false, nextRuleSet);
     }
   }
 
-  const title = winner === null ? `${SIDE[turn]} to play` : `${SIDE[winner]} wins`;
+  const title =
+    outcome === null
+      ? `${SIDE[turn]} to play`
+      : outcome.winner === null
+        ? "Draw"
+        : `${SIDE[outcome.winner]} wins`;
 
   return (
     <div className="shell" data-motion={scenario?.ui.motion === false ? "off" : undefined}>
@@ -231,10 +249,12 @@ function App({ scenario }: { scenario?: ScenarioState }) {
 
           <aside className="controls" aria-label="Turn controls">
             <section className={`turn-panel side-${turn}`} aria-live="polite" aria-atomic="true">
-              <p className="eyebrow">{winner === null ? `TURN ${game.turnsPlayed + 1}` : "MATCH COMPLETE"}</p>
+              <p className="eyebrow">
+                {outcome === null ? `TURN ${game.turnsPlayed + 1}` : "MATCH COMPLETE"}
+              </p>
               <h2>{title}</h2>
               <p className="feedback">{message}</p>
-              {winner !== null && (
+              {outcome !== null && (
                 <button className="rematch" type="button" onClick={() => reset(true)}>
                   Rematch <span aria-hidden="true">↗</span>
                 </button>
@@ -248,7 +268,7 @@ function App({ scenario }: { scenario?: ScenarioState }) {
                   className="subtle"
                   aria-pressed={selected === null}
                   onClick={() => setSelected(null)}
-                  disabled={winner !== null}
+                  disabled={outcome !== null}
                 >
                   Move pawn
                 </button>
@@ -260,7 +280,7 @@ function App({ scenario }: { scenario?: ScenarioState }) {
                     type="button"
                     key={kind}
                     aria-pressed={selected === kind}
-                    disabled={activePlayer.stock[kind] === 0 || winner !== null}
+                    disabled={activePlayer.stock[kind] === 0 || outcome !== null}
                     onClick={() => setSelected(selected === kind ? null : kind)}
                   >
                     <span className={`wall-icon ${kind}`} aria-hidden="true">
@@ -305,7 +325,7 @@ function App({ scenario }: { scenario?: ScenarioState }) {
             <section className="history-panel" aria-label="Recent turns">
               <div className="panel-heading">
                 <h2>Recent turns</h2>
-                {game.turnsPlayed > 0 && winner === null && resetPrompt === null && (
+                {game.turnsPlayed > 0 && outcome === null && resetPrompt === null && (
                   <button className="subtle" type="button" onClick={() => setResetPrompt("restart")}>
                     Restart
                   </button>

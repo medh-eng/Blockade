@@ -119,7 +119,7 @@ function drawState(layer: Graphics, current: Props, target: Cell | null) {
   }
   const accent = COLORS[current.game.turn];
 
-  if (current.selected && target && current.game.winner === null) {
+  if (current.selected && target && current.game.result === null) {
     const wall = { ...target, axis: current.axis };
     const valid = wallRefusal(current.game, wall, current.selected) === null;
     drawWall(layer, wall, valid ? accent : 0xec747b, 0.75, current.selected);
@@ -141,7 +141,12 @@ function drawState(layer: Graphics, current: Props, target: Cell | null) {
   }
 
   for (const side of [0, 1] as const) {
-    drawPawn(layer, current.game.players[side].at, side, (current.game.winner ?? current.game.turn) === side);
+    drawPawn(
+      layer,
+      current.game.players[side].at,
+      side,
+      (current.game.result ? current.game.result.winner : current.game.turn) === side,
+    );
   }
 }
 
