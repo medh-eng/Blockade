@@ -1,6 +1,6 @@
 # OBELISK
 
-OBELISK is an original abstract strategy game for Android and the web. In Arsenal Duel, two players race to opposite edges while changing each other’s routes with permanent barriers, temporary barriers, and single-use gates.
+OBELISK is an original abstract strategy game for Android and the web. Two players race to opposite edges while changing each other’s routes. Classic gives each player ten Stone walls. Arsenal gives each player eight Stone walls, one Phantom, and one Phase Gate.
 
 ## Start here
 

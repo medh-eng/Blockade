@@ -13,9 +13,10 @@ import {
   legalMoves,
   openRouteLength,
   otherSide,
+  RULE_SETS,
   WALL_TYPES,
 } from "@obelisk/engine";
-import type { Action, Axis, Game, Refusal, Side, WallType } from "@obelisk/engine";
+import type { Action, Axis, Game, Refusal, RuleSet, Side, WallType } from "@obelisk/engine";
 import { playCue } from "./audio";
 import { SCENARIOS } from "./scenarios/index";
 import type { ScenarioState } from "./scenarios/index";
@@ -38,9 +39,11 @@ const REFUSALS: Record<Refusal, string> = {
 
 type Entry = { turn: number; side: Side; text: string };
 type Match = { game: Game; entries: Entry[]; message: string };
+type RuleSetId = RuleSet["id"];
+const ruleSetNames: Record<RuleSetId, string> = { classic: "Classic", arsenal: "Arsenal" };
 
-function startMatch(first: Side): Match {
-  return { game: createGame(first), entries: [], message: "Reach the opposite edge first." };
+function startMatch(first: Side, ruleSet: RuleSetId = "classic"): Match {
+  return { game: createGame({ first, ruleSet }), entries: [], message: "Reach the opposite edge first." };
 }
 
 function PawnMark({ side }: { side: Side }) {
@@ -76,11 +79,12 @@ function App({ scenario }: { scenario?: ScenarioState }) {
   const [selected, setSelected] = useState<WallType | null>(null);
   const [axis, setAxis] = useState<Axis>("horizontal");
   const [sound, setSound] = useState(scenario?.ui.sound ?? true);
-  const [resetPrompt, setResetPrompt] = useState(false);
+  const [resetPrompt, setResetPrompt] = useState<"restart" | RuleSetId | null>(null);
   const { game, message, entries } = match;
-  const { turn, winner } = game;
+  const { turn, winner, ruleSet } = game;
   const activePlayer = game.players[turn];
   const steps = legalMoves(game);
+  const wallKinds = WALL_TYPES.filter((kind) => RULE_SETS[ruleSet].stock[kind] > 0);
 
   function takeTurn(action: Action) {
     if (resetPrompt || winner !== null) return;
@@ -124,13 +128,22 @@ function App({ scenario }: { scenario?: ScenarioState }) {
       );
   }
 
-  function reset(alternate: boolean) {
+  function reset(alternate: boolean, nextRuleSet: RuleSetId = ruleSet) {
     const first = alternate ? otherSide(starter) : starter;
     setStarter(first);
-    setMatch(startMatch(first));
+    setMatch(startMatch(first, nextRuleSet));
     setSelected(null);
     setAxis("horizontal");
-    setResetPrompt(false);
+    setResetPrompt(null);
+  }
+
+  function changeRules(nextRuleSet: RuleSetId) {
+    if (nextRuleSet === ruleSet) return;
+    if (game.turnsPlayed > 0 && winner === null) {
+      setResetPrompt(nextRuleSet);
+    } else {
+      reset(false, nextRuleSet);
+    }
   }
 
   const title = winner === null ? `${SIDE[turn]} to play` : `${SIDE[winner]} wins`;
@@ -157,8 +170,35 @@ function App({ scenario }: { scenario?: ScenarioState }) {
 
       <main>
         <div className="intro">
-          <p className="eyebrow">LOCAL TWO-PLAYER</p>
-          <h1>ARSENAL DUEL</h1>
+          <div className="panel-heading">
+            <p className="eyebrow">LOCAL TWO-PLAYER</p>
+            <div className="rule-switch" role="group" aria-label="Duel rules">
+              {(["classic", "arsenal"] as const).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="subtle"
+                  aria-pressed={ruleSet === id}
+                  disabled={resetPrompt !== null}
+                  onClick={() => changeRules(id)}
+                >
+                  {ruleSetNames[id]}
+                </button>
+              ))}
+            </div>
+          </div>
+          {resetPrompt && resetPrompt !== "restart" && (
+            <div className="confirm-reset" role="group" aria-label="Change duel rules">
+              <p>{`Start a new ${ruleSetNames[resetPrompt]} duel?`}</p>
+              <button type="button" className="subtle" onClick={() => reset(false, resetPrompt)}>
+                {`Start ${ruleSetNames[resetPrompt]}`}
+              </button>
+              <button type="button" className="subtle" onClick={() => setResetPrompt(null)}>
+                Keep playing
+              </button>
+            </div>
+          )}
+          <h1>{ruleSetNames[ruleSet].toUpperCase()} DUEL</h1>
           <p>Move your pawn or place a wall each turn.</p>
         </div>
         <div className="match-layout">
@@ -202,7 +242,7 @@ function App({ scenario }: { scenario?: ScenarioState }) {
             </section>
             <section className="action-panel" aria-label="Choose an action">
               <div className="panel-heading">
-                <h2>Arsenal</h2>
+                <h2>{ruleSet === "classic" ? "Walls" : "Arsenal"}</h2>
                 <button
                   type="button"
                   className="subtle"
@@ -213,8 +253,8 @@ function App({ scenario }: { scenario?: ScenarioState }) {
                   Move pawn
                 </button>
               </div>
-              <div className="wall-options">
-                {WALL_TYPES.map((kind) => (
+              <div className={`wall-options${ruleSet === "classic" ? " single-wall" : ""}`}>
+                {wallKinds.map((kind) => (
                   <button
                     className={`wall-option side-${turn}`}
                     type="button"
@@ -265,19 +305,19 @@ function App({ scenario }: { scenario?: ScenarioState }) {
             <section className="history-panel" aria-label="Recent turns">
               <div className="panel-heading">
                 <h2>Recent turns</h2>
-                {game.turnsPlayed > 0 && winner === null && (
-                  <button className="subtle" type="button" onClick={() => setResetPrompt(true)}>
+                {game.turnsPlayed > 0 && winner === null && resetPrompt === null && (
+                  <button className="subtle" type="button" onClick={() => setResetPrompt("restart")}>
                     Restart
                   </button>
                 )}
               </div>
-              {resetPrompt ? (
+              {resetPrompt === "restart" ? (
                 <div className="confirm-reset">
                   <p>Restart this duel?</p>
                   <button type="button" className="subtle" onClick={() => reset(false)}>
                     Restart duel
                   </button>
-                  <button type="button" className="subtle" onClick={() => setResetPrompt(false)}>
+                  <button type="button" className="subtle" onClick={() => setResetPrompt(null)}>
                     Keep playing
                   </button>
                 </div>
@@ -312,10 +352,12 @@ function App({ scenario }: { scenario?: ScenarioState }) {
               Both players must always have an open route to their goal even if every wall is treated as
               solid.
             </li>
-            <li>
-              Your Phantom wall lets you through and disappears after two completed rival turns. Crossing your
-              Phase Gate locks it for both players.
-            </li>
+            {ruleSet === "arsenal" && (
+              <li>
+                Your Phantom wall lets you through and disappears after two completed rival turns. Crossing
+                your Phase Gate locks it for both players.
+              </li>
+            )}
           </ul>
         </details>
       </main>
