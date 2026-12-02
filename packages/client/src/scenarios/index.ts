@@ -1,5 +1,5 @@
 import { applyAction, createGame } from "@obelisk/engine";
-import type { Action, Axis, Game, WallType } from "@obelisk/engine";
+import type { Action, Axis, Game, RuleSet, WallType } from "@obelisk/engine";
 
 export type ScenarioState = {
   game: Game;
@@ -19,7 +19,12 @@ const wall = (row: number, col: number, axis: Axis = "horizontal", kind: WallTyp
   kind,
 });
 
-function scenario(name: string, description: string, actions: readonly Action[] = []): Scenario {
+function scenario(
+  name: string,
+  description: string,
+  actions: readonly Action[] = [],
+  ruleSet: RuleSet["id"] = "classic",
+): Scenario {
   return {
     name,
     description,
@@ -30,7 +35,7 @@ function scenario(name: string, description: string, actions: readonly Action[] 
           throw new Error(`Scenario "${name}" rejected action ${index + 1} (${result.reason}).`);
         }
         return result.game;
-      }, createGame());
+      }, createGame({ ruleSet }));
       return { game, ui: { message: description, sound: false, motion: false } };
     },
   };
@@ -70,14 +75,18 @@ export const SCENARIOS: readonly Scenario[] = [
     move(4, 4),
     wall(2, 3),
   ]),
-  scenario("arsenal-phantom", "The Phantom fades after Tide’s next completed turn.", [
-    wall(0, 3, "horizontal", "phantom"),
-    move(0, 5),
-  ]),
-  scenario("arsenal-gate", "Ember can cross this Phase Gate once.", [
-    wall(7, 3, "horizontal", "gate"),
-    move(1, 4),
-  ]),
+  scenario(
+    "arsenal-phantom",
+    "The Phantom fades after Tide’s next completed turn.",
+    [wall(0, 3, "horizontal", "phantom"), move(0, 5)],
+    "arsenal",
+  ),
+  scenario(
+    "arsenal-gate",
+    "Ember can cross this Phase Gate once.",
+    [wall(7, 3, "horizontal", "gate"), move(1, 4)],
+    "arsenal",
+  ),
   scenario("near-win", "Move Ember to the north edge to win.", farEdgeApproach),
   scenario("victory", "Ember reached the opposite edge.", [...farEdgeApproach, move(0, 4)]),
 ];
