@@ -4,7 +4,7 @@
 
 ## The one-line pitch
 
-**A wall-and-race strategy duel that you can *see* thinking.** Same 30-second rules as the classic blockade games, but every wall shows you the race it changes, every match tells a story, and it looks and sounds like a premium object.
+**A wall-and-race strategy duel that you can _see_ thinking.** Same 30-second rules as the classic blockade games, but every wall shows you the race it changes, every match tells a story, and it looks and sounds like a premium object.
 
 ## What we learned from the rivals (Blocade, Barricade, and the rest)
 
@@ -12,15 +12,15 @@ The leaders won with a **Chess.com + Duolingo loop around a classic abstract gam
 
 Their weak spots are our openings:
 
-| They do | We do instead |
-| --- | --- |
-| Flat cream grid, sticks and dots. Clean, but emotionally flat. | A tactile "stone and light" board: depth, weight, glow, motion. One hero theme done brilliantly, not four done thinly. |
-| Basic clicks | A sound *system*: physical foley + a "detour chime" + adaptive music that rises with tension. |
+| They do                                                        | We do instead                                                                                                                                                                                      |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flat cream grid, sticks and dots. Clean, but emotionally flat. | A tactile "stone and light" board: depth, weight, glow, motion. One hero theme done brilliantly, not four done thinly.                                                                             |
+| Basic clicks                                                   | A sound _system_: physical foley + a "detour chime" + adaptive music that rises with tension.                                                                                                      |
 | You must count squares in your head to know if a wall is good. | **Path Sight**: both racing lines drawn on the board, a live race meter, and a "+3" preview while you drag a wall. Beginners understand the game in one match; experts still have to out-plan you. |
-| Review = engine accuracy, mostly paywalled. | **Race Graph** review, free for everyone: the momentum of the game, with the *Key Wall* that won it. A deeper bot review sits behind Plus. |
-| A free cap on ranked games (it causes 1-star reviews). | Ranked is unlimited and free. Plus sells depth, beauty and support, never access. |
-| Empty queues while the game is new | Honest cold-start design: one ranked queue, a "play a bot while we search" option clearly labelled as a bot, and friend links that open in a phone browser without installing. |
-| Standard rules only | **Arsenal**, our signature variant: 8 Stone + 1 Phantom + 1 Phase Gate. It starts as a featured mode and weekend event, then becomes its own ladder when there are enough players. |
+| Review = engine accuracy, mostly paywalled.                    | **Race Graph** review, free for everyone: the momentum of the game, with the _Key Wall_ that won it. A deeper bot review sits behind Plus.                                                         |
+| A free cap on ranked games (it causes 1-star reviews).         | Ranked is unlimited and free. Plus sells depth, beauty and support, never access.                                                                                                                  |
+| Empty queues while the game is new                             | Honest cold-start design: one ranked queue, a "play a bot while we search" option clearly labelled as a bot, and friend links that open in a phone browser without installing.                     |
+| Standard rules only                                            | **Arsenal**, our signature variant: 8 Stone + 1 Phantom + 1 Phase Gate. It starts as a featured mode and weekend event, then becomes its own ladder when there are enough players.                 |
 
 ## The five signature features (protect these; they are the product)
 
@@ -50,5 +50,5 @@ Their weak spots are our openings:
 
 ## Naming and legal
 
-- "OBELISK" is the working name. The public store title should include searchable words, for example *"Obelisk: Wall Strategy Duel"*. That is Pon's decision (HUMAN_TASKS.md).
+- "OBELISK" is the working name. The public store title should include searchable words, for example _"Obelisk: Wall Strategy Duel"_. That is Pon's decision (HUMAN_TASKS.md).
 - Never use the word "Quoridor" (a registered trademark of Gigamic) in the app, store listing or marketing. Never copy rivals' art, names, icons or copy.

@@ -2,18 +2,18 @@
 
 ## 1. Stack (decided; see DECISIONS.md for the reasons)
 
-| Layer | Choice |
-| --- | --- |
-| Language | TypeScript everywhere (strict) |
-| Rules and AI | `packages/engine`: pure TS with no dependencies, shared by the client, the server and the tools |
-| Board rendering | PixiJS v8 (WebGL, with WebGPU later if it is stable) |
-| UI shell | React 19 + Vite. State lives in Zustand (added in P1-01). CSS stays plain CSS with custom properties (no Tailwind, to keep agent diffs small and readable) |
-| Native wrapper | Capacitor 8 (Android first; iOS later from the same project) |
-| Online | Cloudflare Workers + **Durable Objects** (one object per match plus a matchmaker) + **D1** (SQLite) for players, ratings and matches |
-| Web hosting | GitHub Pages for playtest builds (P0-02). Cloudflare Pages + a custom domain for the public web app and friend links (P3) |
-| Purchases | RevenueCat Capacitor SDK (`@revenuecat/purchases-capacitor`) |
-| Crash reporting | Sentry (free tier), client and Worker (P3-10) |
-| Tests | Engine: `node --test` with type stripping (already in the repo). Server: Vitest with the Workers pool. Visual: Playwright screenshots (P0-03) |
+| Layer           | Choice                                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language        | TypeScript everywhere (strict)                                                                                                                             |
+| Rules and AI    | `packages/engine`: pure TS with no dependencies, shared by the client, the server and the tools                                                            |
+| Board rendering | PixiJS v8 (WebGL, with WebGPU later if it is stable)                                                                                                       |
+| UI shell        | React 19 + Vite. State lives in Zustand (added in P1-01). CSS stays plain CSS with custom properties (no Tailwind, to keep agent diffs small and readable) |
+| Native wrapper  | Capacitor 8 (Android first; iOS later from the same project)                                                                                               |
+| Online          | Cloudflare Workers + **Durable Objects** (one object per match plus a matchmaker) + **D1** (SQLite) for players, ratings and matches                       |
+| Web hosting     | GitHub Pages for playtest builds (P0-02). Cloudflare Pages + a custom domain for the public web app and friend links (P3)                                  |
+| Purchases       | RevenueCat Capacitor SDK (`@revenuecat/purchases-capacitor`)                                                                                               |
+| Crash reporting | Sentry (free tier), client and Worker (P3-10)                                                                                                              |
+| Tests           | Engine: `node --test` with type stripping (already in the repo). Server: Vitest with the Workers pool. Visual: Playwright screenshots (P0-03)              |
 
 ## 2. Repository layout (target)
 
@@ -78,6 +78,7 @@
   - `ReplayMatch` (review)
 
   Screens do not care which one they are driving.
+
 - **Persistence:** settings, local profile, streak, puzzle progress and the last 50 match records go in `@capacitor/preferences` (localStorage on web) behind a small `storage.ts` wrapper with versioned keys.
 - **Scenario mode:** `?scenario=<name>` loads a fixed position and UI state, so Playwright can screenshot any screen deterministically (P0-03). It is also used for store screenshots and for agents to check their own visual work.
 
@@ -120,13 +121,13 @@ Ratings use Glicko-2 starting at 1500/350/0.06 internally. The UI shows the rati
 
 ## 6. Build and delivery
 
-| Workflow | Trigger | Output |
-| --- | --- | --- |
-| `check.yml` (exists) | every push and PR | typecheck, tests, web build, debug APK artifact |
-| `pages.yml` (P0-02) | push to `main` | the playable web build at `https://medh-eng.github.io/blockade/` |
-| `shots` job (P0-03) | every PR | phone screenshots of key scenarios as an artifact |
-| `release.yml` (P2-11) | a tag `v*` | a signed AAB + APK artifact (keystore from repository secrets) |
-| `server.yml` (P3-01) | push to `main` touching `packages/server` or `packages/engine` | `wrangler deploy` (with a Cloudflare token secret) |
+| Workflow              | Trigger                                                        | Output                                                           |
+| --------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `check.yml` (exists)  | every push and PR                                              | typecheck, tests, web build, debug APK artifact                  |
+| `pages.yml` (P0-02)   | push to `main`                                                 | the playable web build at `https://medh-eng.github.io/blockade/` |
+| `shots` job (P0-03)   | every PR                                                       | phone screenshots of key scenarios as an artifact                |
+| `release.yml` (P2-11) | a tag `v*`                                                     | a signed AAB + APK artifact (keystore from repository secrets)   |
+| `server.yml` (P3-01)  | push to `main` touching `packages/server` or `packages/engine` | `wrangler deploy` (with a Cloudflare token secret)               |
 
 ## 7. Performance targets
 

@@ -1,18 +1,34 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyAction, createGame, legalMoves, openRouteLength, wallRefusal } from "./arsenal.ts";
-import type { Action, Cell, Game, Wall, WallType } from "./arsenal.ts";
+import { applyAction, createGame, legalMoves, openRouteLength, wallRefusal } from "@obelisk/engine";
+import type { Action, Cell, Game, Wall, WallType } from "@obelisk/engine";
 
 const cell = (row: number, col: number): Cell => ({ row, col });
-const place = (row: number, col: number, kind: WallType = "stone", axis: "horizontal" | "vertical" = "horizontal"): Action =>
-  ({ type: "wall", wall: { row, col, axis }, kind });
+const place = (
+  row: number,
+  col: number,
+  kind: WallType = "stone",
+  axis: "horizontal" | "vertical" = "horizontal",
+): Action => ({ type: "wall", wall: { row, col, axis }, kind });
 const move = (row: number, col: number): Action => ({ type: "move", to: cell(row, col) });
-const stone = (row: number, col: number, axis: "horizontal" | "vertical" = "horizontal"): Wall =>
-  ({ row, col, axis, owner: 1, kind: "stone" });
+const stone = (row: number, col: number, axis: "horizontal" | "vertical" = "horizontal"): Wall => ({
+  row,
+  col,
+  axis,
+  owner: 1,
+  kind: "stone",
+});
 
 function position(a: Cell, b: Cell, walls: readonly Wall[] = []): Game {
   const game = createGame();
-  return { ...game, walls, players: [{ ...game.players[0], at: a }, { ...game.players[1], at: b }] };
+  return {
+    ...game,
+    walls,
+    players: [
+      { ...game.players[0], at: a },
+      { ...game.players[1], at: b },
+    ],
+  };
 }
 
 function apply(game: Game, action: Action) {
@@ -23,7 +39,10 @@ function apply(game: Game, action: Action) {
 
 test("Arsenal opens with opposing pawns, a choice of steps and a ten-wall inventory", () => {
   const game = createGame();
-  assert.deepEqual(game.players.map((player) => player.at), [cell(8, 4), cell(0, 4)]);
+  assert.deepEqual(
+    game.players.map((player) => player.at),
+    [cell(8, 4), cell(0, 4)],
+  );
   assert.deepEqual(game.players[0].stock, { stone: 8, phantom: 1, gate: 1 });
   assert.deepEqual(legalMoves(game), [cell(7, 4), cell(8, 3), cell(8, 5)]);
   assert.equal(openRouteLength(game, 0), 8);
@@ -145,12 +164,22 @@ test("a seeded action sequence replays deterministically and preserves both rout
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     const steps = legalMoves(game);
     assert(steps.length > 0);
-    const candidate = place(seed % 8, (seed >>> 7) % 8, turn % 5 === 0 ? "phantom" : turn % 7 === 0 ? "gate" : "stone", seed & 1 ? "horizontal" : "vertical");
-    const action = applyAction(game, candidate).ok ? candidate : { type: "move", to: steps[seed % steps.length] } as const;
+    const candidate = place(
+      seed % 8,
+      (seed >>> 7) % 8,
+      turn % 5 === 0 ? "phantom" : turn % 7 === 0 ? "gate" : "stone",
+      seed & 1 ? "horizontal" : "vertical",
+    );
+    const action = applyAction(game, candidate).ok
+      ? candidate
+      : ({ type: "move", to: steps[seed % steps.length] } as const);
     history.push(action);
     game = apply(game, action).game;
     assert(Number.isFinite(openRouteLength(game, 0)));
     assert(Number.isFinite(openRouteLength(game, 1)));
   }
-  assert.deepEqual(history.reduce((state, action) => apply(state, action).game, createGame()), game);
+  assert.deepEqual(
+    history.reduce((state, action) => apply(state, action).game, createGame()),
+    game,
+  );
 });

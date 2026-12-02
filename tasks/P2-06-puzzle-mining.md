@@ -3,13 +3,16 @@
 **Phase:** 2 · Single-player loop + closed test · **Size:** M · **Difficulty:** hard · **Depends on:** P2-02, P2-05
 
 ## Why
+
 A daily puzzle needs a deep, verified catalogue. Mining from bot games is how chess sites do it.
 
 ## Read first
+
 - tasks/P2-05 (format)
 - packages/engine/src/bot (search API)
 
 ## Build
+
 1. `tools/mine-puzzles.mjs`: play seeded self-play games between mixed personas. At each position, look for:
    - **maxDetour**: the best wall adds ≥ 4, and the second-best adds ≤ best − 2 (a unique-ish answer).
    - **winIn n** (n = 1–3): a forced win found by deep search, where every non-solution move fails.
@@ -19,9 +22,11 @@ A daily puzzle needs a deep, verified catalogue. Mining from bot games is how ch
 4. A test validates the whole file (schema + every solution replays).
 
 ## Acceptance (all must be true)
+
 - [ ] ≥ 200 puzzles, all verified
 - [ ] Difficulty spread reported in the PR (histogram)
 - [ ] Generator is deterministic for a seed
 
 ## Pon's phone check
+
 Play 10 random puzzles from the new pack. Flag any that feel wrong or have two answers.

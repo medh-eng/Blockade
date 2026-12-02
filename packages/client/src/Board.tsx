@@ -30,8 +30,10 @@ type Props = {
 
 function terrain(layer: Graphics) {
   layer.roundRect(0, 0, SIZE, SIZE, 15).fill(0x111b1f);
-  layer.roundRect(EDGE - 1, EDGE - 1, PITCH * 9 + 2, PITCH * 9 + 2, 9)
-    .fill(0x0a1114).stroke({ color: 0x314044, width: 1 });
+  layer
+    .roundRect(EDGE - 1, EDGE - 1, PITCH * 9 + 2, PITCH * 9 + 2, 9)
+    .fill(0x0a1114)
+    .stroke({ color: 0x314044, width: 1 });
 
   for (let row = 0; row < BOARD_SIZE; row++) {
     for (let col = 0; col < BOARD_SIZE; col++) {
@@ -41,10 +43,15 @@ function terrain(layer: Graphics) {
       const face = goalColor ?? ((row + col) % 2 ? 0x253237 : 0x28363a);
       layer.roundRect(x, y + 2, 50, 50, 5).fill(0x05090b);
       layer.roundRect(x, y, 50, 48, 5).fill(face).stroke({ color: 0xffffff, alpha: 0.058, width: 1 });
-      layer.moveTo(x + 7, y + 1).lineTo(x + 42, y + 1).stroke({ color: 0xc3d9d7, alpha: 0.11, width: 1 });
+      layer
+        .moveTo(x + 7, y + 1)
+        .lineTo(x + 42, y + 1)
+        .stroke({ color: 0xc3d9d7, alpha: 0.11, width: 1 });
       if (goalColor !== null) {
         const edgeY = row === 0 ? y + 7 : y + 41;
-        layer.moveTo(x + 16, edgeY).lineTo(x + 34, edgeY)
+        layer
+          .moveTo(x + 16, edgeY)
+          .lineTo(x + 34, edgeY)
           .stroke({ color: COLORS[row === 0 ? 0 : 1], alpha: 0.34, width: 1.5 });
       }
     }
@@ -66,14 +73,25 @@ function drawPawn(layer: Graphics, at: Cell, side: Side, active: boolean) {
     layer.poly([x, y - 21, x + 15, y - 3, x + 10, y + 10, x + 2, y + 4]).fill(0xc8703e);
     layer.poly([x, y - 21, x + 2, y + 4, x - 10, y + 10, x - 15, y - 3]).fill(0xffd398);
   } else {
-    layer.poly([x, y - 17, x + 16, y - 4, x + 16, y + 8, x, y + 16, x - 16, y + 8, x - 16, y - 4]).fill(0x2a827a);
-    layer.poly([x, y - 21, x + 16, y - 8, x + 16, y + 4, x, y + 12, x - 16, y + 4, x - 16, y - 8]).fill(color);
+    layer
+      .poly([x, y - 17, x + 16, y - 4, x + 16, y + 8, x, y + 16, x - 16, y + 8, x - 16, y - 4])
+      .fill(0x2a827a);
+    layer
+      .poly([x, y - 21, x + 16, y - 8, x + 16, y + 4, x, y + 12, x - 16, y + 4, x - 16, y - 8])
+      .fill(color);
     layer.poly([x, y - 21, x + 16, y - 8, x, y + 1, x - 16, y - 8]).fill(0xb0f8e8);
     layer.poly([x, y + 1, x + 16, y - 8, x + 16, y + 4, x, y + 12]).fill(0x4bae9f);
   }
 }
 
-function drawWall(layer: Graphics, wall: WallAnchor, color: number, alpha: number, style: WallType, state?: Wall) {
+function drawWall(
+  layer: Graphics,
+  wall: WallAnchor,
+  color: number,
+  alpha: number,
+  style: WallType,
+  state?: Wall,
+) {
   const horizontal = wall.axis === "horizontal";
   const thickness = 8;
   const length = PITCH * 2 - 3;
@@ -83,8 +101,7 @@ function drawWall(layer: Graphics, wall: WallAnchor, color: number, alpha: numbe
   const height = horizontal ? thickness : length;
   layer.roundRect(x, y + 2, width, height, 3).fill({ color: 0x000000, alpha: alpha * 0.7 });
   layer.roundRect(x, y, width, height, 3).fill({ color, alpha: alpha * (style === "phantom" ? 0.45 : 0.88) });
-  layer.roundRect(x + 1, y + 1, width - 2, height - 2, 2)
-    .stroke({ color, alpha, width: 1.5 });
+  layer.roundRect(x + 1, y + 1, width - 2, height - 2, 2).stroke({ color, alpha, width: 1.5 });
   const marks = state?.kind === "phantom" ? state.enemyTurnsLeft : style === "gate" ? 1 : 0;
   for (let mark = 0; mark < marks; mark++) {
     const offset = length / 2 + (mark - (marks - 1) / 2) * 7;
@@ -117,7 +134,8 @@ function drawState(layer: Graphics, current: Props, target: Cell | null) {
     }
     if (target) {
       const legal = current.steps.some((cell) => sameCell(cell, target));
-      layer.roundRect(position(target.col) + 4, position(target.row) + 4, 48, 46, 5)
+      layer
+        .roundRect(position(target.col) + 4, position(target.row) + 4, 48, 46, 5)
         .stroke({ color: legal ? accent : 0x9aa9ad, alpha: 0.72, width: 1.5 });
     }
   }
@@ -153,40 +171,43 @@ export function Board(props: Props) {
     const app = new Application();
     let active = true;
 
-    void app.init({
-      width: SIZE,
-      height: SIZE,
-      antialias: true,
-      autoDensity: true,
-      autoStart: false,
-      backgroundAlpha: 0,
-      resolution: Math.min(window.devicePixelRatio || 1, 2),
-      preference: "webgl",
-    }).then(() => {
-      if (!active) {
-        app.destroy(true, { children: true, texture: true });
-        return;
-      }
-      app.canvas.setAttribute("aria-hidden", "true");
-      const base = new Graphics();
-      const live = new Graphics();
-      terrain(base);
-      app.stage.addChild(base);
-      for (let index = 0; index < BOARD_SIZE; index++) {
-        app.stage.addChild(
-          boardLabel(String.fromCharCode(65 + index), center(index), EDGE / 2),
-          boardLabel(String(BOARD_SIZE - index), EDGE / 2, center(index)),
-        );
-      }
-      app.stage.addChild(live);
-      graphics.current = live;
-      renderer.current = app;
-      container.appendChild(app.canvas);
-      app.render();
-      setStatus("ready");
-    }).catch(() => {
-      if (active) setStatus("failed");
-    });
+    void app
+      .init({
+        width: SIZE,
+        height: SIZE,
+        antialias: true,
+        autoDensity: true,
+        autoStart: false,
+        backgroundAlpha: 0,
+        resolution: Math.min(window.devicePixelRatio || 1, 2),
+        preference: "webgl",
+      })
+      .then(() => {
+        if (!active) {
+          app.destroy(true, { children: true, texture: true });
+          return;
+        }
+        app.canvas.setAttribute("aria-hidden", "true");
+        const base = new Graphics();
+        const live = new Graphics();
+        terrain(base);
+        app.stage.addChild(base);
+        for (let index = 0; index < BOARD_SIZE; index++) {
+          app.stage.addChild(
+            boardLabel(String.fromCharCode(65 + index), center(index), EDGE / 2),
+            boardLabel(String(BOARD_SIZE - index), EDGE / 2, center(index)),
+          );
+        }
+        app.stage.addChild(live);
+        graphics.current = live;
+        renderer.current = app;
+        container.appendChild(app.canvas);
+        app.render();
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (active) setStatus("failed");
+      });
 
     return () => {
       active = false;
@@ -205,11 +226,12 @@ export function Board(props: Props) {
 
   function hit(event: PointerEvent<HTMLDivElement>): Cell | null {
     const box = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - box.left) * SIZE / box.width - EDGE;
-    const y = (event.clientY - box.top) * SIZE / box.height - EDGE;
+    const x = ((event.clientX - box.left) * SIZE) / box.width - EDGE;
+    const y = ((event.clientY - box.top) * SIZE) / box.height - EDGE;
     if (x < 0 || y < 0 || x >= PITCH * BOARD_SIZE || y >= PITCH * BOARD_SIZE) return null;
     const maximum = BOARD_SIZE - (props.selected ? 2 : 1);
-    const project = (value: number) => Math.max(0, Math.min(maximum, Math.floor(value / PITCH - (props.selected ? 0.5 : 0))));
+    const project = (value: number) =>
+      Math.max(0, Math.min(maximum, Math.floor(value / PITCH - (props.selected ? 0.5 : 0))));
     return { row: project(y), col: project(x) };
   }
 
@@ -239,8 +261,13 @@ export function Board(props: Props) {
   }
 
   return (
-    <div className="board-viewport" ref={mount} tabIndex={0} role="group"
-      aria-label="Arsenal game board" aria-describedby="board-help board-cursor"
+    <div
+      className="board-viewport"
+      ref={mount}
+      tabIndex={0}
+      role="group"
+      aria-label="Arsenal game board"
+      aria-describedby="board-help board-cursor"
       onKeyDown={onKeyDown}
       onFocus={(event) => {
         if (event.currentTarget.matches(":focus-visible")) {
@@ -269,15 +296,25 @@ export function Board(props: Props) {
         if (at) confirm(at);
         setTarget(null);
       }}
-      onPointerCancel={() => { pointer.current = null; setTarget(null); }}
-      onPointerLeave={() => { if (pointer.current === null) setTarget(null); }}
+      onPointerCancel={() => {
+        pointer.current = null;
+        setTarget(null);
+      }}
+      onPointerLeave={() => {
+        if (pointer.current === null) setTarget(null);
+      }}
     >
       {status === "loading" && <p className="board-placeholder">Preparing the board…</p>}
-      {status === "failed" && <p className="board-placeholder" role="alert">The board could not start. Reload in a browser with WebGL enabled.</p>}
+      {status === "failed" && (
+        <p className="board-placeholder" role="alert">
+          The board could not start. Reload in a browser with WebGL enabled.
+        </p>
+      )}
       <span id="board-cursor" className="sr-only" role="status">
-        {keyboard && (props.selected
-          ? `${props.axis} wall at ${cellName(keyboard)}. ${wallRefusal(props.game, { ...keyboard, axis: props.axis }, props.selected) === null ? "Available." : "Unavailable."}`
-          : `${cellName(keyboard)}. ${props.steps.some((cell) => sameCell(cell, keyboard)) ? "Available move." : ""}`)}
+        {keyboard &&
+          (props.selected
+            ? `${props.axis} wall at ${cellName(keyboard)}. ${wallRefusal(props.game, { ...keyboard, axis: props.axis }, props.selected) === null ? "Available." : "Unavailable."}`
+            : `${cellName(keyboard)}. ${props.steps.some((cell) => sameCell(cell, keyboard)) ? "Available move." : ""}`)}
       </span>
     </div>
   );

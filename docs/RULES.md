@@ -35,10 +35,10 @@ Current rules version: **1** (to be introduced in task P0-05).
 
 ### 4.1 Stock
 
-| Rule set | Stone | Phantom | Phase Gate | Total |
-| --- | --- | --- | --- | --- |
-| `classic` | 10 | 0 | 0 | 10 |
-| `arsenal` | 8 | 1 | 1 | 10 |
+| Rule set  | Stone | Phantom | Phase Gate | Total |
+| --------- | ----- | ------- | ---------- | ----- |
+| `classic` | 10    | 0       | 0          | 10    |
+| `arsenal` | 8     | 1       | 1          | 10    |
 
 Stock never refills. A Phantom that expires does not come back to its owner.
 
@@ -75,14 +75,14 @@ The engine must expose `hasLegalAction(game)`, and a constructed test must cover
 
 Notation is used in replays, the network protocol, puzzles and logs. It is lowercase and has no spaces.
 
-| Action | Format | Example |
-| --- | --- | --- |
-| Move | destination cell | `e2` |
-| Stone wall | the cell SW of the wall's midpoint + axis | `d1h`, `e3v` |
-| Phantom | `p` prefix | `pd1h` |
-| Phase Gate | `g` prefix | `ge3v` |
-| Forced pass (§4.3) | `--` | `--` |
-| Resign (meta, not an engine action) | `#resign` | |
+| Action                              | Format                                    | Example      |
+| ----------------------------------- | ----------------------------------------- | ------------ |
+| Move                                | destination cell                          | `e2`         |
+| Stone wall                          | the cell SW of the wall's midpoint + axis | `d1h`, `e3v` |
+| Phantom                             | `p` prefix                                | `pd1h`       |
+| Phase Gate                          | `g` prefix                                | `ge3v`       |
+| Forced pass (§4.3)                  | `--`                                      | `--`         |
+| Resign (meta, not an engine action) | `#resign`                                 |              |
 
 **Wall name mapping:** the wall's midpoint is the shared corner of anchor cells `(row,col)`, `(row,col+1)`, `(row+1,col)`, `(row+1,col+1)`. Its name is the cell `(row+1, col)`, the south-west one, so wall names range over `a1`–`h8`. Example: anchor `{row 7, col 3, horizontal}` → cell `(8,3)` = `d1` → `d1h`.
 
@@ -100,12 +100,12 @@ A **match record** is `{ rulesVersion, ruleSet, first, timeControl?, actions: st
 
 Written as `minutes|increment-seconds`. At launch:
 
-| Name | Control | Use |
-| --- | --- | --- |
-| Sprint | `1|2` | casual |
-| **Blitz** | **`3|2`** | **the single ranked queue at launch** |
-| Classic | `5|3` | casual, friends |
-| Untimed | — | bots, Pass & Play, puzzles |
+| Name      | Control | Use                        |
+| --------- | ------- | -------------------------- |
+| Sprint    | `1      | 2`                         | casual                                |
+| **Blitz** | **`3    | 2`**                       | **the single ranked queue at launch** |
+| Classic   | `5      | 3`                         | casual, friends                       |
+| Untimed   | —       | bots, Pass & Play, puzzles |
 
 ## 9. Variants planned for later (not in rules v1)
 

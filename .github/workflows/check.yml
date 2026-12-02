@@ -18,9 +18,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run android:sync
+      - run: npm run format:check
+      - run: npm run check
+      - name: Sync the web build to Android
+        run: npm run android:sync -w @obelisk/client
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: obelisk-web
@@ -28,7 +29,7 @@ jobs:
           if-no-files-found: error
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
-          java-version: '21'
+          java-version: "21"
           distribution: temurin
       - name: Build the Android debug APK
         run: ./gradlew assembleDebug
