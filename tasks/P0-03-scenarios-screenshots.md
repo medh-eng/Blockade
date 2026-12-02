@@ -22,10 +22,10 @@ Agents can't hold a phone. Deterministic screenshots let an agent check its own 
 
 ## Acceptance (all must be true)
 
-- [ ] `npm run shots` produces at least 9 PNGs locally
-- [ ] Screenshots are identical across two runs (no animation or time differences)
-- [ ] CI uploads the `phone-screenshots` artifact
-- [ ] Every scenario builds through engine calls only (no hand-made illegal states)
+- [x] `npm run shots` produces at least 9 PNGs locally
+- [x] Screenshots are identical across two runs (no animation or time differences)
+- [x] CI uploads the `phone-screenshots` artifact
+- [x] Every scenario builds through engine calls only (no hand-made illegal states)
 
 ## Out of scope
 
@@ -33,4 +33,4 @@ Visual redesign. Screenshots show the current prototype UI for now.
 
 ## Pon's phone check
 
-Open the PR, go to Checks → Artifacts → `phone-screenshots`, download, and look at the pictures. On your phone, try …/blockade/?scenario=near-win.
+Open the PR, go to Checks → Artifacts → `phone-screenshots`, download, and look at the pictures. On your phone, try …/Blockade/?scenario=near-win.

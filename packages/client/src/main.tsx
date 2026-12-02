@@ -17,6 +17,8 @@ import {
 } from "@obelisk/engine";
 import type { Action, Axis, Game, Refusal, Side, WallType } from "@obelisk/engine";
 import { playCue } from "./audio";
+import { SCENARIOS } from "./scenarios/index";
+import type { ScenarioState } from "./scenarios/index";
 
 const Board = lazy(() => import("./Board").then(({ Board }) => ({ default: Board })));
 const SIDE = ["Ember", "Tide"] as const;
@@ -66,12 +68,14 @@ function PlayerPanel({ side, game }: { side: Side; game: Game }) {
   );
 }
 
-function App() {
+function App({ scenario }: { scenario?: ScenarioState }) {
   const [starter, setStarter] = useState<Side>(0);
-  const [match, setMatch] = useState(() => startMatch(0));
+  const [match, setMatch] = useState<Match>(() =>
+    scenario ? { game: scenario.game, message: scenario.ui.message, entries: [] } : startMatch(0),
+  );
   const [selected, setSelected] = useState<WallType | null>(null);
   const [axis, setAxis] = useState<Axis>("horizontal");
-  const [sound, setSound] = useState(true);
+  const [sound, setSound] = useState(scenario?.ui.sound ?? true);
   const [resetPrompt, setResetPrompt] = useState(false);
   const { game, message, entries } = match;
   const { turn, winner } = game;
@@ -132,13 +136,13 @@ function App() {
   const title = winner === null ? `${SIDE[turn]} to play` : `${SIDE[winner]} wins`;
 
   return (
-    <div className="shell">
+    <div className="shell" data-motion={scenario?.ui.motion === false ? "off" : undefined}>
       <header className="site-header">
         <div className="brand">
           <span className="brand-symbol" aria-hidden="true" />
           <div className="brand-text">
             <span>OBELISK</span>
-            <small className="build-stamp">Build {__BUILD__}</small>
+            {!scenario && <small className="build-stamp">Build {__BUILD__}</small>}
           </div>
         </div>
         <button className="header-button" type="button" aria-pressed={sound} onClick={() => setSound(!sound)}>
@@ -321,4 +325,21 @@ function App() {
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Obelisk root element is missing.");
-createRoot(root).render(<App />);
+const requestedScenario = new URLSearchParams(window.location.search).get("scenario");
+const selectedScenario = SCENARIOS.find(({ name }) => name === requestedScenario);
+createRoot(root).render(
+  requestedScenario !== null && !selectedScenario ? (
+    <main>
+      <h1>Unknown scenario</h1>
+      <ul>
+        {SCENARIOS.map(({ name, description }) => (
+          <li key={name}>
+            <a href={`?scenario=${name}`}>{name}</a> · {description}
+          </li>
+        ))}
+      </ul>
+    </main>
+  ) : (
+    <App scenario={selectedScenario?.build()} />
+  ),
+);

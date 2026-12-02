@@ -1,0 +1,63 @@
+import { mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { preview } from "vite";
+import { SCENARIOS } from "../packages/client/src/scenarios/index.ts";
+
+const output = new URL("../artifacts/shots/", import.meta.url);
+const phone = { width: 412, height: 915, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
+const openingSizes = [
+  { ...phone, width: 360, height: 800 },
+  { width: 1280, height: 800, deviceScaleFactor: 1, hasTouch: false, isMobile: false },
+];
+
+async function takeShot(browser, address, scenario, { width, height, ...device }) {
+  const page = await browser.newPage({ ...device, viewport: { width, height }, reducedMotion: "reduce" });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+
+  try {
+    const url = new URL(address);
+    url.searchParams.set("scenario", scenario);
+    await page.goto(url.href);
+    await page.locator('[data-ready="true"]').waitFor();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    if (errors.length) throw new Error(`Scenario "${scenario}" reported: ${errors.join("; ")}`);
+
+    const filename = `${scenario}-${width}x${height}.png`;
+    await page.screenshot({ path: fileURLToPath(new URL(filename, output)), animations: "disabled" });
+    console.log(filename);
+  } finally {
+    await page.close();
+  }
+}
+
+await mkdir(output, { recursive: true });
+const server = await preview({
+  root: fileURLToPath(new URL("../packages/client/", import.meta.url)),
+  preview: { host: "127.0.0.1", port: 0 },
+  logLevel: "error",
+});
+
+try {
+  const address = server.resolvedUrls?.local[0];
+  if (!address) throw new Error("Vite preview did not provide a local URL.");
+  const browser = await chromium.launch({
+    args: ["--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"],
+  });
+  try {
+    for (const { name } of SCENARIOS) {
+      await takeShot(browser, address, name, phone);
+    }
+    for (const viewport of openingSizes) {
+      await takeShot(browser, address, "opening", viewport);
+    }
+  } finally {
+    await browser.close();
+  }
+} finally {
+  await server.close();
+}

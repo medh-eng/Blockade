@@ -202,6 +202,7 @@ export function Board(props: Props) {
         graphics.current = live;
         renderer.current = app;
         container.appendChild(app.canvas);
+        drawState(live, props, null);
         app.render();
         setStatus("ready");
       })
@@ -263,6 +264,7 @@ export function Board(props: Props) {
   return (
     <div
       className="board-viewport"
+      data-ready={status === "ready"}
       ref={mount}
       tabIndex={0}
       role="group"

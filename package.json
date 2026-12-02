@@ -17,10 +17,12 @@
     "check": "npm run typecheck && npm test && npm run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "shots": "npm run build && node --experimental-strip-types --disable-warning=ExperimentalWarning tools/shots.mjs",
     "android:sync": "npm run build && npm run android:sync -w @obelisk/client"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",
+    "playwright": "^1.65.2",
     "prettier": "^3.10.1",
     "typescript": "~5.9.3"
   }
