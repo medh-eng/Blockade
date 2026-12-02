@@ -11,5 +11,6 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["packages/*/src", "packages/client/capacitor.config.ts"]
+  "include": ["packages/*/src", "packages/client/capacitor.config.ts"],
+  "exclude": ["packages/server"]
 }

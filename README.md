@@ -45,5 +45,6 @@ The GitHub Actions workflow checks the TypeScript engine and builds web and Andr
 
 - `packages/engine` contains deterministic rules and tests for moves, walls, path safety, and replays.
 - `packages/client` contains the React UI, PixiJS board, Web Audio cues, and Capacitor Android project.
+- `packages/server` contains the Cloudflare Worker and D1 schema. [Server setup](docs/SERVER.md)
 - [Product review](docs/product-review.md) records the first analysis of the blueprint and rival games. Where it differs from [DECISIONS.md](docs/DECISIONS.md) (for example the online stack), DECISIONS.md wins.
 - `docs/` holds the plan, and `tasks/` holds one file per PR-sized task.
