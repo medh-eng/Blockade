@@ -24,11 +24,12 @@ Two people share one device. Ember starts at the bottom and aims north. Tide sta
 ## Check and build
 
 ```sh
-npm run typecheck
-npm test
-npm run build
+npm run check
+npm run format:check
 npm run android:sync
 ```
+
+`npm run check` runs TypeScript checks, tests, and the web build. Use `npm run format` to apply the repository's formatting.
 
 The production web files go to `packages/client/dist`. For an Android debug APK, use JDK 21 and the Android 36 SDK, sync the web build, then run the Gradle wrapper from `packages/client/android`.
 

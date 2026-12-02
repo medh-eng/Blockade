@@ -18,10 +18,10 @@ Every later task ends with 'run the checks'. One command means agents and CI alw
 6. Add `artifacts/` to `.gitignore`.
 
 ## Acceptance (all must be true)
-- [ ] `npm run check` runs typecheck, tests and build, and exits 0
-- [ ] CI uses `npm run check` and `format:check`
-- [ ] Engine imported only through `src/index.ts`
-- [ ] All 15 existing tests still pass
+- [x] `npm run check` runs typecheck, tests and build, and exits 0
+- [x] CI uses `npm run check` and `format:check`
+- [x] Engine imported only through `src/index.ts`
+- [x] All 15 existing tests still pass
 
 ## Out of scope
 Changing any game behaviour.

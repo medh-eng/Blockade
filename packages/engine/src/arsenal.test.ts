@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyAction, createGame, legalMoves, openRouteLength, wallRefusal } from "./arsenal.ts";
-import type { Action, Cell, Game, Wall, WallType } from "./arsenal.ts";
+import { applyAction, createGame, legalMoves, openRouteLength, wallRefusal } from "@obelisk/engine";
+import type { Action, Cell, Game, Wall, WallType } from "@obelisk/engine";
 
 const cell = (row: number, col: number): Cell => ({ row, col });
 const place = (row: number, col: number, kind: WallType = "stone", axis: "horizontal" | "vertical" = "horizontal"): Action =>

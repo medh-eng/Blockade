@@ -9,11 +9,15 @@
     "dev": "npm run dev -w @obelisk/client",
     "build": "npm run build -w @obelisk/client",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test packages/engine/src/*.test.ts",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"packages/*/src/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test && npm run build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "android:sync": "npm run build && npm run android:sync -w @obelisk/client"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",
+    "prettier": "^3.10.1",
     "typescript": "~5.9.3"
   }
 }
