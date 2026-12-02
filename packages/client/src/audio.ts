@@ -20,7 +20,14 @@ export function playCue(cue: Cue) {
   const ctx = context;
   const output = bus;
   const now = ctx.currentTime;
-  const tone = (hz: number, endHz: number, delay: number, length: number, level: number, type: OscillatorType) => {
+  const tone = (
+    hz: number,
+    endHz: number,
+    delay: number,
+    length: number,
+    level: number,
+    type: OscillatorType,
+  ) => {
     const start = now + delay;
     const osc = ctx.createOscillator();
     const envelope = ctx.createGain();

@@ -5,14 +5,14 @@ Tick these off in this file as you go. Each item says **when** it is needed, so 
 ## Do this week (they take calendar time)
 
 - [ ] **Choose the Play Console account type.** This decides whether the 14-day closed test is mandatory.
-  - *Organization account* (for example under **Medhaneeka Healthcare Pvt Ltd / Medhaneeka Games**): **exempt** from the 12-tester / 14-day closed-test rule, but it needs a D-U-N-S number and organization verification, which can take weeks. Start now if you choose this.
-  - *New personal account*: you must run a closed test with **at least 12 testers opted in continuously for 14 days** before production access. Recruit 15–20 people so drop-outs don't reset the clock, and start the test as soon as Phase 2 ends (about Jan 26).
-- [ ] **GitHub repo settings** (needed for P0-02): Settings → Pages → *Source: GitHub Actions*. Settings → Branches → protect `main` and require the "Prototype checks" workflow to pass.
+  - _Organization account_ (for example under **Medhaneeka Healthcare Pvt Ltd / Medhaneeka Games**): **exempt** from the 12-tester / 14-day closed-test rule, but it needs a D-U-N-S number and organization verification, which can take weeks. Start now if you choose this.
+  - _New personal account_: you must run a closed test with **at least 12 testers opted in continuously for 14 days** before production access. Recruit 15–20 people so drop-outs don't reset the clock, and start the test as soon as Phase 2 ends (about Jan 26).
+- [ ] **GitHub repo settings** (needed for P0-02): Settings → Pages → _Source: GitHub Actions_. Settings → Branches → protect `main` and require the "Prototype checks" workflow to pass.
 - [ ] **Pick 3 phones for testing:** yours, one cheap or mid-range Android (around ₹10–15k), and one older (Android 11–12).
 
 ## Before Phase 1 ends (by about Jan 4)
 
-- [ ] **Name and store title.** Keep OBELISK, or choose another. Suggested store title format: *"Obelisk: Wall Strategy Duel"*. Do not use "Quoridor".
+- [ ] **Name and store title.** Keep OBELISK, or choose another. Suggested store title format: _"Obelisk: Wall Strategy Duel"_. Do not use "Quoridor".
 - [ ] **Final Android app ID** (it can never change after the first upload), e.g. `com.medhaneeka.obelisk`. Tell the agent doing P1-12.
 - [ ] **Music and SFX (optional):** the game ships with code-made sound. To use Pixabay tracks, download them into a Drive folder and list the file names in `docs/playtests/audio-picks.md`. An agent will wire them in.
 

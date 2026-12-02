@@ -4,11 +4,11 @@ OBELISK is an original abstract strategy game for Android and the web. In Arsena
 
 ## Start here
 
-| If you are… | Read |
-| --- | --- |
-| Pon (project owner) | [Roadmap](docs/ROADMAP.md) · [Your checklist](docs/HUMAN_TASKS.md) · [Task board](tasks/README.md) |
-| A coding agent (Claude, Codex) | [AGENTS.md](AGENTS.md), then the task file you were given |
-| Anyone new | [Vision](docs/VISION.md) · [Rules](docs/RULES.md) · [Art & audio](docs/ART_AND_AUDIO.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) |
+| If you are…                    | Read                                                                                                                                                             |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pon (project owner)            | [Roadmap](docs/ROADMAP.md) · [Your checklist](docs/HUMAN_TASKS.md) · [Task board](tasks/README.md)                                                               |
+| A coding agent (Claude, Codex) | [AGENTS.md](AGENTS.md), then the task file you were given                                                                                                        |
+| Anyone new                     | [Vision](docs/VISION.md) · [Rules](docs/RULES.md) · [Art & audio](docs/ART_AND_AUDIO.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) |
 
 ## Play the first prototype
 

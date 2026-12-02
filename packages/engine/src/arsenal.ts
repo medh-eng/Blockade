@@ -6,11 +6,11 @@ export type WallType = (typeof WALL_TYPES)[number];
 export type Axis = "horizontal" | "vertical";
 export type Cell = Readonly<{ row: number; col: number }>;
 export type WallAnchor = Readonly<Cell & { axis: Axis }>;
-export type Wall = Readonly<WallAnchor & { owner: Side } & (
-  | { kind: "stone" }
-  | { kind: "phantom"; enemyTurnsLeft: 1 | 2 }
-  | { kind: "gate"; locked: boolean }
-)>;
+export type Wall = Readonly<
+  WallAnchor & { owner: Side } & (
+      { kind: "stone" } | { kind: "phantom"; enemyTurnsLeft: 1 | 2 } | { kind: "gate"; locked: boolean }
+    )
+>;
 export type Player = Readonly<{
   at: Cell;
   stock: Readonly<Record<WallType, number>>;
@@ -23,15 +23,18 @@ export type Game = Readonly<{
   winner: Side | null;
 }>;
 export type Action =
-  | Readonly<{ type: "move"; to: Cell }>
-  | Readonly<{ type: "wall"; wall: WallAnchor; kind: WallType }>;
+  Readonly<{ type: "move"; to: Cell }> | Readonly<{ type: "wall"; wall: WallAnchor; kind: WallType }>;
 export type Refusal = "finished" | "move" | "bounds" | "stock" | "collision" | "route";
 export type Result =
-  | { ok: true; game: Game; expired: number; gatesLocked: number }
-  | { ok: false; reason: Refusal };
+  { ok: true; game: Game; expired: number; gatesLocked: number } | { ok: false; reason: Refusal };
 
 const GOAL = [0, BOARD_SIZE - 1] as const;
-const DIRECTIONS = [[-1, 0], [1, 0], [0, -1], [0, 1]] as const;
+const DIRECTIONS = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+] as const;
 
 export function otherSide(side: Side): Side {
   return side === 0 ? 1 : 0;
@@ -59,8 +62,14 @@ export function sameCell(a: Cell, b: Cell): boolean {
 }
 
 function inside(cell: Cell, size = BOARD_SIZE): boolean {
-  return Number.isInteger(cell.row) && Number.isInteger(cell.col)
-    && cell.row >= 0 && cell.col >= 0 && cell.row < size && cell.col < size;
+  return (
+    Number.isInteger(cell.row) &&
+    Number.isInteger(cell.col) &&
+    cell.row >= 0 &&
+    cell.col >= 0 &&
+    cell.row < size &&
+    cell.col < size
+  );
 }
 
 function key(cell: Cell): number {
@@ -174,7 +183,8 @@ export function legalMoves(game: Game): Cell[] {
 
 export function wallRefusal(game: Game, wall: WallAnchor, kind: WallType): Refusal | null {
   if (game.winner !== null) return "finished";
-  if (!inside(wall, BOARD_SIZE - 1) || (wall.axis !== "horizontal" && wall.axis !== "vertical")) return "bounds";
+  if (!inside(wall, BOARD_SIZE - 1) || (wall.axis !== "horizontal" && wall.axis !== "vertical"))
+    return "bounds";
   if (game.players[game.turn].stock[kind] <= 0) return "stock";
 
   const [edgeA, edgeB] = wallEdges(wall);
@@ -192,9 +202,12 @@ export function wallRefusal(game: Game, wall: WallAnchor, kind: WallType): Refus
 
 function makeWall(anchor: WallAnchor, owner: Side, kind: WallType): Wall {
   switch (kind) {
-    case "stone": return { ...anchor, owner, kind };
-    case "phantom": return { ...anchor, owner, kind, enemyTurnsLeft: 2 };
-    case "gate": return { ...anchor, owner, kind, locked: false };
+    case "stone":
+      return { ...anchor, owner, kind };
+    case "phantom":
+      return { ...anchor, owner, kind, enemyTurnsLeft: 2 };
+    case "gate":
+      return { ...anchor, owner, kind, locked: false };
   }
 }
 
@@ -212,9 +225,9 @@ export function applyAction(game: Game, action: Action): Result {
     players[turn] = { ...players[turn], at: { ...move.to } };
     gatesLocked = move.usedGates.length;
     if (gatesLocked) {
-      walls = walls.map((wall) => wall.kind === "gate" && move.usedGates.includes(wall)
-        ? { ...wall, locked: true }
-        : wall);
+      walls = walls.map((wall) =>
+        wall.kind === "gate" && move.usedGates.includes(wall) ? { ...wall, locked: true } : wall,
+      );
     }
     if (move.to.row === GOAL[turn]) winner = turn;
   } else {

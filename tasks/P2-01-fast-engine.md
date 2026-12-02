@@ -3,14 +3,17 @@
 **Phase:** 2 · Single-player loop + closed test · **Size:** L · **Difficulty:** hard · **Depends on:** P0-05
 
 ## Why
+
 Bots search thousands of positions per move. The readable immutable engine is too slow for that. A separate fast board, proven identical by fuzzing, gives us speed without risk.
 
 ## Read first
+
 - docs/ARCHITECTURE.md §3
 - docs/RULES.md (all)
 - packages/engine/src/rules.ts, paths.ts
 
 ## Build
+
 1. `bot/fastBoard.ts`: a mutable state in typed arrays: pawn positions, a wall-edge bitset (162 edges is fine as a Uint8Array), the wall-anchor occupancy grid, stocks, Phantom counters and Gate flags, the side to move.
 2. `make(action)` / `unmake()` with an undo stack; `legalMoves()`, `legalWalls()` and `routeLength(side)` using a reused BFS buffer.
 3. Zobrist hashing (seeded tables) updated incrementally in make/unmake.
@@ -20,13 +23,16 @@ Bots search thousands of positions per move. The readable immutable engine is to
 7. Benchmark: perft-style count of legal actions to depth 2 from the opening, with the time logged.
 
 ## Acceptance (all must be true)
+
 - [ ] Fuzz cross-check passes (1,000 games in CI)
 - [ ] make/unmake restores the exact state and hash (property test)
 - [ ] At least 10× faster than the reference engine on the depth-2 benchmark (log both)
 - [ ] Both Classic and Arsenal supported
 
 ## Notes for the agent
+
 If fast and reference engines disagree, the reference engine and RULES.md are right. Never 'fix' the reference engine to match the fast one without a RULES.md discussion.
 
 ## Pon's phone check
+
 No visible change. This is the motor for the bots.

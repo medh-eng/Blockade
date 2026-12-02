@@ -3,14 +3,17 @@
 **Phase:** 0 · Groundwork · **Size:** M · **Difficulty:** medium · **Depends on:** P0-04
 
 ## Why
+
 Path Sight, the Detour Chime, drag snapping, the bots and the Race Graph all need fast answers to 'what is the route?' and 'what does this wall do?'.
 
 ## Read first
+
 - docs/VISION.md (Path Sight)
 - docs/RULES.md §4.2
 - docs/ARCHITECTURE.md §7 performance targets
 
 ## Build
+
 1. `shortestPath(game, side) → Cell[]`: one shortest route (all walls solid, pawns ignored), from the pawn to the goal row inclusive. Tie-break deterministically: prefer straight toward the goal, then left, then right.
 2. `routeLengths(game) → [number, number]`.
 3. `previewWall(game, anchor, kind) → { legal: boolean; reason: Refusal | null; rivalBefore; rivalAfter; selfBefore; selfAfter; rivalPath: Cell[] }`, computed without mutating anything.
@@ -19,9 +22,11 @@ Path Sight, the Detour Chime, drag snapping, the bots and the Race Graph all nee
 6. Tests: hand-built positions with known path lengths, a wall that adds exactly +4, an illegal sealing wall that reports `route`.
 
 ## Acceptance (all must be true)
+
 - [ ] All functions exported from the barrel with TSDoc
 - [ ] Benchmark logged in test output and under the CI threshold
 - [ ] At least 12 new tests
 
 ## Pon's phone check
+
 No visible change. This powers the 'Path Sight' feature in Phase 1.
