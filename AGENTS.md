@@ -44,7 +44,8 @@ npm run typecheck
 npm test               # engine unit tests (node --test with TS type stripping)
 npm run build          # production web build → packages/client/dist
 npm run dev            # local dev server
-npm run shots          # phone screenshots of scenarios → artifacts/shots (added in P0-03)
+npx playwright install --only-shell chromium  # once, for phone screenshots
+npm run shots          # phone screenshots of scenarios → artifacts/shots
 npm run android:sync   # build + copy web assets into the Android project
 ```
 

@@ -1,0 +1,83 @@
+import { applyAction, createGame } from "@obelisk/engine";
+import type { Action, Axis, Game, WallType } from "@obelisk/engine";
+
+export type ScenarioState = {
+  game: Game;
+  ui: { message: string; sound: false; motion: false };
+};
+
+type Scenario = {
+  name: string;
+  description: string;
+  build: () => ScenarioState;
+};
+
+const move = (row: number, col: number): Action => ({ type: "move", to: { row, col } });
+const wall = (row: number, col: number, axis: Axis = "horizontal", kind: WallType = "stone"): Action => ({
+  type: "wall",
+  wall: { row, col, axis },
+  kind,
+});
+
+function scenario(name: string, description: string, actions: readonly Action[] = []): Scenario {
+  return {
+    name,
+    description,
+    build() {
+      const game = actions.reduce((position, action, index) => {
+        const result = applyAction(position, action);
+        if (!result.ok) {
+          throw new Error(`Scenario "${name}" rejected action ${index + 1} (${result.reason}).`);
+        }
+        return result.game;
+      }, createGame());
+      return { game, ui: { message: description, sound: false, motion: false } };
+    },
+  };
+}
+
+const centerApproach = [move(7, 4), move(1, 4), move(6, 4), move(2, 4), move(5, 4), move(3, 4)];
+const farEdgeApproach = [
+  move(7, 4),
+  move(0, 5),
+  move(6, 4),
+  move(0, 6),
+  move(5, 4),
+  move(0, 5),
+  move(4, 4),
+  move(0, 6),
+  move(3, 4),
+  move(0, 5),
+  move(2, 4),
+  move(0, 6),
+  move(1, 4),
+  move(0, 5),
+];
+
+export const SCENARIOS: readonly Scenario[] = [
+  scenario("opening", "Reach the opposite edge first."),
+  scenario("midgame-walls", "Both pawns are mid-board with six walls in play.", [
+    ...centerApproach,
+    wall(1, 0),
+    wall(1, 6, "vertical"),
+    wall(4, 6),
+    wall(5, 0, "vertical"),
+    wall(5, 2),
+    wall(4, 5, "vertical"),
+  ]),
+  scenario("jump-available", "The wall behind Tide opens two diagonal moves for Ember.", [
+    ...centerApproach,
+    move(4, 4),
+    wall(2, 3),
+  ]),
+  scenario("arsenal-phantom", "The Phantom fades after Tide’s next completed turn.", [
+    wall(0, 3, "horizontal", "phantom"),
+    move(0, 5),
+  ]),
+  scenario("arsenal-gate", "Ember can cross this Phase Gate once.", [
+    wall(7, 3, "horizontal", "gate"),
+    move(1, 4),
+  ]),
+  scenario("near-win", "Move Ember to the north edge to win.", farEdgeApproach),
+  scenario("victory", "Ember reached the opposite edge.", [...farEdgeApproach, move(0, 4)]),
+];

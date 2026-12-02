@@ -52,6 +52,11 @@ p {
     env(safe-area-inset-left);
   background: radial-gradient(ellipse at 25% 18%, #19292d 0%, transparent 46%), #0c1013;
 }
+.shell[data-motion="off"],
+.shell[data-motion="off"] * {
+  animation: none !important;
+  transition: none !important;
+}
 .site-header {
   min-height: 66px;
   display: flex;
