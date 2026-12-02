@@ -12,7 +12,9 @@ OBELISK is an original abstract strategy game for Android and the web. In Arsena
 
 ## Play the first prototype
 
-Use Node.js 22.12 or newer.
+[Play the latest build](https://medh-eng.github.io/Blockade/)
+
+To run the prototype locally, use Node.js 22.12 or newer.
 
 ```sh
 npm ci

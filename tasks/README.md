@@ -40,8 +40,8 @@ When two PRs touch the same file, merge one, then ask the other agent to rebase.
 
 | ID    | Task                                                                                                     | Depends on          | Size | Difficulty | Status |
 | ----- | -------------------------------------------------------------------------------------------------------- | ------------------- | ---- | ---------- | ------ |
-| P0-01 | [One check command, engine barrel, formatting](P0-01-check-script.md)                                    | —                   | S    | easy       | review |
-| P0-02 | [Deploy main to GitHub Pages so Pon can play on his phone](P0-02-pages-deploy.md)                        | P0-01               | S    | easy       | todo   |
+| P0-01 | [One check command, engine barrel, formatting](P0-01-check-script.md)                                    | —                   | S    | easy       | done   |
+| P0-02 | [Deploy main to GitHub Pages so Pon can play on his phone](P0-02-pages-deploy.md)                        | P0-01               | S    | easy       | review |
 | P0-03 | [Scenario mode and phone screenshot harness](P0-03-scenarios-screenshots.md)                             | P0-01               | M    | medium     | todo   |
 | P0-04 | [Engine: split into modules and add Classic and Arsenal rule sets](P0-04-engine-rulesets.md)             | P0-01               | M    | medium     | todo   |
 | P0-05 | [Engine: notation, match records, replay, repetition draw, forced pass](P0-05-engine-notation.md)        | P0-04               | M    | medium     | todo   |

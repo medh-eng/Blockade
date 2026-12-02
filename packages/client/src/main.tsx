@@ -136,7 +136,10 @@ function App() {
       <header className="site-header">
         <div className="brand">
           <span className="brand-symbol" aria-hidden="true" />
-          <span>OBELISK</span>
+          <div className="brand-text">
+            <span>OBELISK</span>
+            <small className="build-stamp">Build {__BUILD__}</small>
+          </div>
         </div>
         <button className="header-button" type="button" aria-pressed={sound} onClick={() => setSound(!sound)}>
           <span aria-hidden="true" className={`sound-signal${sound ? "" : " muted"}`}>

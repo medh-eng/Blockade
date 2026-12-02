@@ -124,7 +124,7 @@ Ratings use Glicko-2 starting at 1500/350/0.06 internally. The UI shows the rati
 | Workflow              | Trigger                                                        | Output                                                           |
 | --------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `check.yml` (exists)  | every push and PR                                              | typecheck, tests, web build, debug APK artifact                  |
-| `pages.yml` (P0-02)   | push to `main`                                                 | the playable web build at `https://medh-eng.github.io/blockade/` |
+| `pages.yml` (P0-02)   | push to `main`                                                 | the playable web build at `https://medh-eng.github.io/Blockade/` |
 | `shots` job (P0-03)   | every PR                                                       | phone screenshots of key scenarios as an artifact                |
 | `release.yml` (P2-11) | a tag `v*`                                                     | a signed AAB + APK artifact (keystore from repository secrets)   |
 | `server.yml` (P3-01)  | push to `main` touching `packages/server` or `packages/engine` | `wrangler deploy` (with a Cloudflare token secret)               |
