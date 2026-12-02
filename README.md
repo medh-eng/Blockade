@@ -2,6 +2,14 @@
 
 OBELISK is an original abstract strategy game for Android and the web. In Arsenal Duel, two players race to opposite edges while changing each other’s routes with permanent barriers, temporary barriers, and single-use gates.
 
+## Start here
+
+| If you are… | Read |
+| --- | --- |
+| Pon (project owner) | [Roadmap](docs/ROADMAP.md) · [Your checklist](docs/HUMAN_TASKS.md) · [Task board](tasks/README.md) |
+| A coding agent (Claude, Codex) | [AGENTS.md](AGENTS.md), then the task file you were given |
+| Anyone new | [Vision](docs/VISION.md) · [Rules](docs/RULES.md) · [Art & audio](docs/ART_AND_AUDIO.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) |
+
 ## Play the first prototype
 
 Use Node.js 22.12 or newer.
@@ -34,4 +42,5 @@ The GitHub Actions workflow checks the TypeScript engine and builds web and Andr
 
 - `packages/engine` contains deterministic rules and tests for moves, walls, path safety, and replays.
 - `packages/client` contains the React UI, PixiJS board, Web Audio cues, and Capacitor Android project.
-- [Product review and milestones](docs/product-review.md) records what we learned from the blueprint and rival games, the provisional Arsenal rules, and the order of upcoming playtests.
+- [Product review](docs/product-review.md) records the first analysis of the blueprint and rival games. Where it differs from [DECISIONS.md](docs/DECISIONS.md) (for example the online stack), DECISIONS.md wins.
+- `docs/` holds the plan, and `tasks/` holds one file per PR-sized task.
