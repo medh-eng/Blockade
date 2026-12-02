@@ -86,7 +86,7 @@ for (const ruleSet of ["classic", "arsenal"] as const) {
   test(`${ruleSet}: reaching the opposite edge ends play immediately`, () => {
     const game = position(cell(1, 4), cell(6, 4), [], ruleSet);
     const won = apply(game, move(0, 4)).game;
-    assert.equal(won.winner, 0);
+    assert.equal(won.result?.winner, 0);
     assert.deepEqual(legalMoves(won), []);
     assert.deepEqual(applyAction(won, place(1, 1)), { ok: false, reason: "finished" });
   });
@@ -162,7 +162,7 @@ test("a seeded action sequence replays deterministically and preserves both rout
   let game = createGame({ ruleSet: "arsenal" });
   let seed = 8123;
   const history: Action[] = [];
-  for (let turn = 0; turn < 80 && game.winner === null; turn++) {
+  for (let turn = 0; turn < 80 && game.result === null; turn++) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     const steps = legalMoves(game);
     assert(steps.length > 0);
@@ -233,7 +233,7 @@ test("a complete Classic duel reaches a win from the opening position", () => {
     game = apply(game, move(row, 4)).game;
     if (row > 0) game = apply(game, move(0, row % 2 === 1 ? 5 : 6)).game;
   }
-  assert.equal(game.winner, 0);
+  assert.equal(game.result?.winner, 0);
   assert.equal(game.turnsPlayed, 15);
   assert.equal(game.ruleSet, "classic");
 });

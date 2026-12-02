@@ -25,6 +25,14 @@ export type Player = Readonly<{
   at: Cell;
   stock: Readonly<Record<WallType, number>>;
 }>;
+/** A result produced by the engine or supplied by the match layer. */
+export type GameResult = Readonly<
+  { winner: Side; reason: "goal" | "timeout" | "resign" } | { winner: null; reason: "repetition" }
+>;
+
+/** A position fingerprint with its full key to disambiguate 32-bit hash collisions. */
+export type PositionSnapshot = Readonly<{ hash: number; key: string }>;
+
 /** An immutable position and turn counter for a duel. */
 export type Game = Readonly<{
   ruleSet: RuleSet["id"];
@@ -32,13 +40,16 @@ export type Game = Readonly<{
   walls: readonly Wall[];
   turn: Side;
   turnsPlayed: number;
-  winner: Side | null;
+  result: GameResult | null;
+  positionHistory: readonly PositionSnapshot[];
 }>;
-/** A pawn movement or a wall placement. */
-export type Action =
-  Readonly<{ type: "move"; to: Cell }> | Readonly<{ type: "wall"; wall: WallAnchor; kind: WallType }>;
+/** A pawn movement, wall placement, or forced pass. */
+export type Action = Readonly<
+  { type: "move"; to: Cell } | { type: "wall"; wall: WallAnchor; kind: WallType } | { type: "pass" }
+>;
 /** The first rule that refused an action. */
-export type Refusal = "finished" | "move" | "bounds" | "stock" | "collision" | "route";
-/** The next position and wall effects, or the reason the action was refused. */
+export type Refusal = "finished" | "move" | "bounds" | "stock" | "collision" | "route" | "pass";
+/** The next position and all applied actions (including automatic passes), or the refusal. */
 export type Result =
-  { ok: true; game: Game; expired: number; gatesLocked: number } | { ok: false; reason: Refusal };
+  | { ok: true; game: Game; expired: number; gatesLocked: number; actions: readonly Action[] }
+  | { ok: false; reason: Refusal };

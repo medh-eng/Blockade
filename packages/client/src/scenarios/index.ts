@@ -42,6 +42,7 @@ function scenario(
 }
 
 const centerApproach = [move(7, 4), move(1, 4), move(6, 4), move(2, 4), move(5, 4), move(3, 4)];
+const repetitionCycle = [move(8, 5), move(0, 5), move(8, 4), move(0, 4)];
 const farEdgeApproach = [
   move(7, 4),
   move(0, 5),
@@ -89,4 +90,8 @@ export const SCENARIOS: readonly Scenario[] = [
   ),
   scenario("near-win", "Move Ember to the north edge to win.", farEdgeApproach),
   scenario("victory", "Ember reached the opposite edge.", [...farEdgeApproach, move(0, 4)]),
+  scenario("repetition-draw", "The same position occurred three times.", [
+    ...repetitionCycle,
+    ...repetitionCycle,
+  ]),
 ];

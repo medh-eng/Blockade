@@ -35,7 +35,8 @@ test("the fixtures show the intended wall types, diagonal jump, and match result
   const gate = build("arsenal-gate").walls[0];
   assert(gate.kind === "gate" && !gate.locked);
   const nearWin = build("near-win");
-  assert.equal(nearWin.winner, null);
+  assert.equal(nearWin.result, null);
   assert(legalMoves(nearWin).some(({ row }) => row === 0));
-  assert.equal(build("victory").winner, 0);
+  assert.deepEqual(build("victory").result, { winner: 0, reason: "goal" });
+  assert.deepEqual(build("repetition-draw").result, { winner: null, reason: "repetition" });
 });

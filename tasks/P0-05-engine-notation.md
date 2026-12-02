@@ -20,11 +20,11 @@ Replays, puzzles, reviews, the network protocol and bug reports all need a compa
 
 ## Acceptance (all must be true)
 
-- [ ] Notation matches RULES §6 examples exactly (`d1h` ⇄ anchor {7,3,h})
-- [ ] Repetition draw and forced pass have dedicated tests
-- [ ] 200 random games round-trip
-- [ ] Docs: RULES.md marks v1 as implemented
+- [x] Notation matches RULES §6 examples exactly (`d1h` ⇄ anchor {7,3,h})
+- [x] Repetition draw and forced pass have dedicated tests
+- [x] 200 random games round-trip
+- [x] Docs: RULES.md marks v1 as implemented
 
 ## Pon's phone check
 
-No visible change. Optional: the move list in the app can show the new notation.
+Open `?scenario=repetition-draw` after deployment to see the draw result and rematch control.

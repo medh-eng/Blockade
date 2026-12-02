@@ -2,7 +2,7 @@
 
 This file is normative. `packages/engine` must implement exactly this, and every rule below has (or must get) a unit test. If you change a rule, change this file, the tests, and `RULES_VERSION` in the same PR.
 
-Current rules version: **1** (to be introduced in task P0-05).
+Current rules version: **1**, implemented by the reference engine.
 
 ---
 
@@ -71,7 +71,7 @@ The engine must expose `hasLegalAction(game)`, and a constructed test must cover
   - Its owner may cross it **once**, including as one leg of a jump or side-step. At the end of the move that crossed it, the Gate becomes **locked** and is then solid for both players, permanently.
 - **Route checks** always treat Phantoms and unspent Gates as solid (§4.2 rule 5 and the pocket rule). This keeps "is there a path?" independent of timing and charges.
 
-## 6. Notation (introduced in P0-05)
+## 6. Notation
 
 Notation is used in replays, the network protocol, puzzles and logs. It is lowercase and has no spaces.
 
@@ -86,7 +86,7 @@ Notation is used in replays, the network protocol, puzzles and logs. It is lower
 
 **Wall name mapping:** the wall's midpoint is the shared corner of anchor cells `(row,col)`, `(row,col+1)`, `(row+1,col)`, `(row+1,col+1)`. Its name is the cell `(row+1, col)`, the south-west one, so wall names range over `a1`–`h8`. Example: anchor `{row 7, col 3, horizontal}` → cell `(8,3)` = `d1` → `d1h`.
 
-A **match record** is `{ rulesVersion, ruleSet, first, timeControl?, actions: string[], result? }`. Replaying the actions with the engine must reproduce the final state exactly.
+A **match record** is `{ rulesVersion, ruleSet, first, timeControl?, actions: string[], result? }`. Replaying the accepted actions, including every automatic `--`, must reproduce the final state exactly. Timeout and resignation are recorded as match-layer results.
 
 ## 7. End of game
 

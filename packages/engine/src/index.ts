@@ -16,3 +16,9 @@ export type {
   WallAnchor,
   WallType,
 } from "./types.ts";
+export { positionSnapshot } from "./hash.ts";
+export { actionToText, cellToText, textToAction, textToCell } from "./notation.ts";
+export { recordFrom, replay, RULES_VERSION } from "./records.ts";
+export type { MatchHistory, MatchRecord } from "./records.ts";
+export { hasLegalAction } from "./rules.ts";
+export type { GameResult, PositionSnapshot } from "./types.ts";
