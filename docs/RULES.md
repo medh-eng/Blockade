@@ -40,7 +40,7 @@ Current rules version: **1** (to be introduced in task P0-05).
 | `classic` | 10    | 0       | 0          | 10    |
 | `arsenal` | 8     | 1       | 1          | 10    |
 
-Stock never refills. A Phantom that expires does not come back to its owner.
+Classic is the default for a new duel. Each match keeps its chosen rule set through every turn. Stock never refills. A Phantom that expires does not come back to its owner.
 
 ### 4.2 Placement legality (checked in this order; the first failure is the refusal reason)
 
