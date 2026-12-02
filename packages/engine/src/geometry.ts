@@ -66,11 +66,3 @@ export function indexEdges(walls: readonly Wall[]): Map<number, Wall> {
   }
   return edges;
 }
-
-export const NEIGHBORS = Array.from({ length: BOARD_SIZE ** 2 }, (_, cell) => {
-  const from = { row: Math.floor(cell / BOARD_SIZE), col: cell % BOARD_SIZE };
-  return DIRECTIONS.flatMap(([dr, dc]) => {
-    const to = { row: from.row + dr, col: from.col + dc };
-    return inside(to) ? [{ to: key(to), edge: edgeKey(from, to) }] : [];
-  });
-});

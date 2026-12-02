@@ -1,6 +1,9 @@
 export { BOARD_SIZE, cellName, otherSide, sameCell } from "./geometry.ts";
-export { openRouteLength } from "./paths.ts";
-export { applyAction, createGame, legalMoves, RULE_SETS, wallRefusal } from "./rules.ts";
+export { openRouteLength, routeLengths, shortestPath } from "./paths.ts";
+export { applyAction, createGame, legalMoves } from "./rules.ts";
+export { RULE_SETS } from "./ruleSets.ts";
+export { legalWalls, previewWall, wallRefusal } from "./walls.ts";
+export type { WallPreview } from "./walls.ts";
 export { WALL_TYPES } from "./types.ts";
 export type {
   Action,

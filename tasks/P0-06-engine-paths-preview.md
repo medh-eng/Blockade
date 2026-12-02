@@ -23,9 +23,9 @@ Path Sight, the Detour Chime, drag snapping, the bots and the Race Graph all nee
 
 ## Acceptance (all must be true)
 
-- [ ] All functions exported from the barrel with TSDoc
-- [ ] Benchmark logged in test output and under the CI threshold
-- [ ] At least 12 new tests
+- [x] All functions exported from the barrel with TSDoc
+- [x] Benchmark logged in test output and under the CI threshold
+- [x] At least 12 new tests
 
 ## Pon's phone check
 
