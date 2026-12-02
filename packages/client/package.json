@@ -9,14 +9,16 @@
     "android:sync": "cap sync android"
   },
   "dependencies": {
-    "@obelisk/engine": "0.1.0",
     "@capacitor/android": "8.6.3",
+    "@capacitor/app": "^8.1.2",
     "@capacitor/core": "8.6.3",
     "@fontsource/barlow-condensed": "^5.2.8",
     "@fontsource/space-grotesk": "^5.2.10",
+    "@obelisk/engine": "0.1.0",
     "pixi.js": "^8.23.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3",

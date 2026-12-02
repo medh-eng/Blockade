@@ -7,6 +7,7 @@ import { SCENARIOS } from "../packages/client/src/scenarios/index.ts";
 const output = new URL("../artifacts/shots/", import.meta.url);
 const phone = { width: 412, height: 915, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 const openingSizes = [
+  { ...phone, width: 360, height: 640 },
   { ...phone, width: 360, height: 800 },
   { width: 1280, height: 800, deviceScaleFactor: 1, hasTouch: false, isMobile: false },
 ];
@@ -25,6 +26,18 @@ async function takeShot(browser, address, scenario, { width, height, ...device }
     await page.goto(url.href);
     await page.locator('[data-ready="true"]').waitFor();
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const fits = await page.evaluate(() => {
+      const root = document.documentElement;
+      const match = document.querySelector('[data-screen="match"]');
+      return (
+        match &&
+        root.scrollWidth <= window.innerWidth &&
+        root.scrollHeight <= window.innerHeight &&
+        match.scrollWidth <= match.clientWidth &&
+        match.scrollHeight <= match.clientHeight
+      );
+    });
+    if (!fits) throw new Error(`Scenario "${scenario}" overflows at ${width}×${height}.`);
     if (errors.length) throw new Error(`Scenario "${scenario}" reported: ${errors.join("; ")}`);
 
     const filename = `${scenario}-${width}x${height}.png`;

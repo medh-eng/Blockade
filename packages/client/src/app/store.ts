@@ -1,0 +1,29 @@
+import { create } from "zustand";
+import type { RuleSet } from "@obelisk/engine";
+import { LocalMatch } from "./match/LocalMatch";
+import type { MatchSource } from "./match/MatchSource";
+
+export type Screen = "home" | "match" | "settings";
+type AppState = {
+  screen: Screen;
+  match: MatchSource | null;
+  scenarioMode: boolean;
+  ruleSet: RuleSet["id"];
+  settings: { sound: boolean };
+  changeScreen: (screen: Screen) => void;
+  selectRules: (ruleSet: RuleSet["id"]) => void;
+  startDuel: () => void;
+  toggleSound: () => void;
+};
+
+export const useAppStore = create<AppState>((set, get) => ({
+  screen: "home",
+  match: null,
+  scenarioMode: false,
+  ruleSet: "classic",
+  settings: { sound: true },
+  changeScreen: (screen) => set({ screen }),
+  selectRules: (ruleSet) => set({ ruleSet }),
+  startDuel: () => set({ match: new LocalMatch({ ruleSet: get().ruleSet }), scenarioMode: false }),
+  toggleSound: () => set(({ settings }) => ({ settings: { ...settings, sound: !settings.sound } })),
+}));
