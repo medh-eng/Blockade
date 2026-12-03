@@ -25,3 +25,5 @@ export { recordFrom, replay, RULES_VERSION } from "./records.ts";
 export type { MatchHistory, MatchRecord } from "./records.ts";
 export { hasLegalAction } from "./rules.ts";
 export type { GameResult, PositionSnapshot } from "./types.ts";
+
+export { FastBoard } from "./bot/fastBoard.ts";
