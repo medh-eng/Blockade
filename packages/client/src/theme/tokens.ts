@@ -21,7 +21,7 @@ export const obsidian = {
   lockedGate: 0x251b1b,
   marker: 0xfbffef,
   danger: 0xec747b,
-  textQuiet: 0x9aa9ad,
+  textQuiet: 0xa2b1b2,
   label: 0x92a3a4,
   sides: [0xf5ac63, 0x78e1ce],
   grooveGlowAlpha: 0.11,
