@@ -457,3 +457,77 @@ a {
   align-items: center;
   gap: var(--gap);
 }
+
+.duel {
+  --turn-transition: var(--motion-turn);
+  --snap-transition: var(--motion-snap);
+  --result-duration: var(--motion-result);
+  --result-delay: var(--motion-result-delay);
+}
+
+.duel[data-reduced-motion="true"] {
+  --turn-transition: var(--motion-turn-reduced);
+  --snap-transition: var(--motion-snap-reduced);
+  --result-duration: var(--motion-result-reduced);
+  --result-delay: var(--motion-result-delay-reduced);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel {
+    --turn-transition: var(--motion-turn-reduced);
+    --snap-transition: var(--motion-snap-reduced);
+    --result-duration: var(--motion-result-reduced);
+    --result-delay: var(--motion-result-delay-reduced);
+  }
+}
+
+.duel-player {
+  opacity: 0.7;
+  transition:
+    opacity var(--turn-transition),
+    border-color var(--turn-transition),
+    box-shadow var(--turn-transition);
+}
+
+.duel-player.active {
+  opacity: 1;
+  box-shadow: inset 0 0 var(--gap) color-mix(in srgb, var(--side), transparent 65%);
+}
+
+.placement-ghost.snapped {
+  animation: placement-snap var(--snap-transition) ease-out;
+}
+
+@keyframes placement-snap {
+  from {
+    scale: 0.9;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+.duel-result[data-goal="true"] {
+  animation: duel-result-enter var(--result-duration) var(--result-delay) both ease-out;
+}
+
+@keyframes duel-result-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--gap);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.match-clock[data-pulse] {
+  animation: match-clock-pulse var(--clock-pulse) ease-in-out infinite;
+}
+
+@keyframes match-clock-pulse {
+  50% {
+    color: var(--danger);
+  }
+}

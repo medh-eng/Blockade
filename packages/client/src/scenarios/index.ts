@@ -88,6 +88,18 @@ export const SCENARIOS: readonly Scenario[] = [
     [wall(7, 3, "horizontal", "gate"), move(1, 4)],
     "arsenal",
   ),
+  scenario(
+    "key-wall",
+    "Place a Stone wall horizontally at e8 to add four steps to Tide’s route.",
+    [move(8, 5), wall(3, 6, "vertical"), wall(3, 1), move(1, 4), wall(0, 4, "vertical"), wall(1, 2)],
+    "arsenal",
+  ),
+  scenario(
+    "arsenal-phantom-fresh",
+    "Tide’s next move removes the first Phantom pip.",
+    [wall(0, 3, "horizontal", "phantom")],
+    "arsenal",
+  ),
   scenario("near-win", "Move Ember to the north edge to win.", farEdgeApproach),
   scenario("victory", "Ember reached the opposite edge.", [...farEdgeApproach, move(0, 4)]),
   scenario("repetition-draw", "The same position occurred three times.", [

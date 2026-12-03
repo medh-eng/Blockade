@@ -15,6 +15,22 @@ export function createLayers() {
   const fx = new Container({ label: "fx" });
   const dragGhost = new Container({ label: "dragGhost" });
   const root = new Container({ eventMode: "none" });
-  root.addChild(terrain, grooveHighlights, paths, walls, moveDots, pawns, fx, dragGhost);
-  return { root, terrain, slab, cells, goalTint, grooveHighlights, walls, moveDots, pawns, dragGhost };
+  const scene = new Container({ label: "shakable scene" });
+  root.addChild(scene);
+  scene.addChild(terrain, grooveHighlights, paths, walls, moveDots, pawns, fx, dragGhost);
+  return {
+    root,
+    scene,
+    terrain,
+    slab,
+    cells,
+    goalTint,
+    grooveHighlights,
+    paths,
+    walls,
+    moveDots,
+    pawns,
+    fx,
+    dragGhost,
+  };
 }

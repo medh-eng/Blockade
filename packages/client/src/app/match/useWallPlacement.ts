@@ -33,6 +33,7 @@ type Ghost = {
 export function useWallPlacement(
   game: Game,
   confirmPlacement: boolean,
+  reducedMotion: boolean,
   place: (wall: WallAnchor, kind: WallType) => void,
 ) {
   const board = useRef<HTMLDivElement>(null);
@@ -186,7 +187,7 @@ export function useWallPlacement(
           refuse(reason ?? "bounds");
           const element = returning.current;
           if (!element) return;
-          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const reduced = reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           const translate = (x: number, y: number) =>
             `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${axis === "horizontal" ? 0 : 90}deg)`;
           element.style.width = `${art.length}px`;
@@ -195,6 +196,8 @@ export function useWallPlacement(
           element.animate(
             [
               { transform: translate(art.x, art.y), opacity: 1 },
+              { transform: translate(art.x, art.y), opacity: 0.45, offset: 0.2 },
+              { transform: translate(art.x, art.y), opacity: 1, offset: 0.4 },
               { transform: translate(drag.originX, drag.originY), opacity: 0 },
             ],
             { duration: motion.invalidMs * (reduced ? motion.reducedFactor : 1) },
@@ -227,6 +230,7 @@ export function useWallPlacement(
     tap,
     tray,
     refusal: refusal?.game === game ? refusal.reason : null,
+    invalidSignal: refusal?.game === game ? refusal : null,
     confirm: () => {
       if (placement && selected) commit(placement.wall, selected);
     },

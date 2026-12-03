@@ -2,7 +2,8 @@ import { BOARD_SIZE, sameCell, wallRefusal } from "@obelisk/engine";
 import type { Axis, Cell, Game, Side, Wall, WallAnchor, WallType } from "@obelisk/engine";
 import { Application, Graphics, Text } from "pixi.js";
 import type { Ticker } from "pixi.js";
-import { boardMetrics, obsidian } from "../theme/tokens";
+import { boardMetrics, fxArt, obsidian } from "../theme/tokens";
+import { BoardEffects } from "./fx/BoardEffects";
 import { center, EDGE, groove, PITCH, position, SIZE } from "./geometry";
 import { createLayers } from "./layers";
 import { motion, Tweens } from "./motion";
@@ -16,6 +17,9 @@ export type BoardState = {
   selected: WallType | null;
   axis: Axis;
   pendingWall?: WallAnchor;
+  reducedMotion: boolean;
+  batterySaver: boolean;
+  invalidSignal: object | null;
 };
 
 const sides = [0, 1] as const;
@@ -31,6 +35,7 @@ function placeWall(graphics: Graphics, wall: Cell) {
 export class BoardView {
   private readonly app = new Application();
   private readonly layers = createLayers();
+  private readonly effects = new BoardEffects(this.layers.fx, this.layers.paths, this.layers.scene);
   private readonly tweens = new Tweens();
   private readonly pawns = [new Graphics(), new Graphics()] as const;
   private readonly walls = new Map<string, { art: Graphics; appearance: string }>();
@@ -45,6 +50,7 @@ export class BoardView {
   private target: Cell | null = null;
   private game?: Game;
   private overlayKey = "";
+  private invalidSignal: object | null = null;
 
   constructor(private readonly mount: HTMLDivElement) {}
 
@@ -99,7 +105,7 @@ export class BoardView {
     if (!this.started) return;
     this.reconcile();
     this.app.render();
-    if (this.tweens.running) this.app.start();
+    if (this.tweens.running || this.effects.running) this.app.start();
   }
 
   private readonly resize = () => {
@@ -116,7 +122,8 @@ export class BoardView {
 
   private readonly advance = (ticker: Ticker) => {
     this.tweens.tick(ticker.deltaMS);
-    if (!this.tweens.running) this.app.stop();
+    this.effects.tick(ticker.deltaMS);
+    if (!this.tweens.running && !this.effects.running) this.app.stop();
   };
 
   private drawTerrain() {
@@ -161,21 +168,26 @@ export class BoardView {
   private reconcile() {
     const state = this.state;
     if (!state) return;
+    const reduced =
+      state.reducedMotion || this.reduced.matches || Boolean(this.mount.closest('[data-motion="off"]'));
+    this.effects.configure({ reduced, batterySaver: state.batterySaver });
     if (state.game !== this.game) {
-      const animate = this.game !== undefined && state.game.turnsPlayed > this.game.turnsPlayed;
-      this.reconcileWalls(state.game, animate);
-      for (const side of sides) this.reconcilePawn(state.game, side, animate);
+      const previous = this.game;
+      const animate = previous !== undefined && state.game.turnsPlayed > previous.turnsPlayed;
+      if (previous && state.game.turnsPlayed < previous.turnsPlayed) {
+        this.effects.reset();
+        for (const pawn of this.pawns) pawn.visible = true;
+      }
+      this.reconcileWalls(state.game, animate ? previous : undefined);
+      for (const side of sides) this.reconcilePawn(state.game, side, animate, reduced);
       this.game = state.game;
     }
+    if (state.invalidSignal && state.invalidSignal !== this.invalidSignal) this.effects.invalid();
+    this.invalidSignal = state.invalidSignal;
     this.reconcileOverlays(state);
   }
 
-  private duration(milliseconds: number) {
-    const reduced = this.reduced.matches || this.mount.closest('[data-motion="off"]');
-    return milliseconds * (reduced ? motion.reducedFactor : 1);
-  }
-
-  private reconcilePawn(game: Game, side: Side, animate: boolean) {
+  private reconcilePawn(game: Game, side: Side, animate: boolean, reduced: boolean) {
     const pawn = this.pawns[side];
     const at = game.players[side].at;
     const before = this.game?.players[side].at;
@@ -188,50 +200,102 @@ export class BoardView {
     if (!animate) {
       this.tweens.cancel(pawn);
       pawn.position.set(x, y);
+      pawn.scale.set(1);
     } else if (before && !sameCell(before, at)) {
       const jump = Math.abs(before.row - at.row) + Math.abs(before.col - at.col) > 1;
+      const winner = game.result?.reason === "goal" && game.result.winner === side;
+      const duration =
+        this.effects.duration(jump ? motion.jumpMs : motion.stepMs) /
+        (winner && !reduced ? motion.winSpeed : 1);
+      if (jump) this.effects.trail(pawn.x, pawn.y, side);
+      const lift = jump ? fxArt.jumpLift : fxArt.stepLift;
       this.tweens.start(
         pawn,
         { x, y, scale: 1, alpha: 1 },
-        this.duration(jump ? motion.jumpMs : motion.stepMs),
+        duration,
         motion.easeOutBack,
+        (p) => {
+          pawn.y -= Math.sin(Math.PI * p) * lift;
+          if (p > 0.8) pawn.scale.y = 1 - Math.sin(((p - 0.8) / 0.2) * Math.PI) * (1 - motion.pawnSquash);
+        },
+        () => this.effects.land(at, side, jump),
       );
+      if (winner)
+        this.effects.victory(game, side, duration, () => {
+          this.pawns[side === 0 ? 1 : 0].visible = false;
+        });
     }
   }
 
-  private reconcileWalls(game: Game, animate: boolean) {
+  private reconcileWalls(game: Game, previous?: Game) {
     const remaining = new Set(this.walls.keys());
+    const oldWalls = new Map(previous?.walls.map((wall) => [wallKey(wall), wall]));
     for (const wall of game.walls) {
       const key = wallKey(wall);
       const appearance = wallAppearance(wall);
       const piece = this.walls.get(key);
+      const old = oldWalls.get(key);
+      const color = obsidian.sides[wall.owner];
       remaining.delete(key);
       if (piece) {
         if (piece.appearance !== appearance) {
-          drawWall(piece.art, wall.axis, obsidian.sides[wall.owner], 1, wall.kind, wall);
           piece.appearance = appearance;
+          if (old?.kind === "phantom" && wall.kind === "phantom") this.effects.phantom(wall, false);
+          if (old?.kind === "gate" && !old.locked && wall.kind === "gate" && wall.locked) {
+            this.effects.gate(wall);
+            const { x, y } = piece.art;
+            this.tweens.start(
+              piece.art,
+              { x, y, scale: 1, alpha: 1 },
+              this.effects.duration(motion.gateMs),
+              motion.easeOutCubic,
+              (p) => {
+                const shift = Math.sin(Math.PI * p) * fxArt.pipRadius;
+                piece.art.position.set(
+                  x + (wall.axis === "horizontal" ? shift : 0),
+                  y + (wall.axis === "vertical" ? shift : 0),
+                );
+              },
+              () => drawWall(piece.art, wall.axis, color, 1, wall.kind, wall),
+            );
+          } else {
+            drawWall(piece.art, wall.axis, color, 1, wall.kind, wall);
+          }
         }
         continue;
       }
       const art = new Graphics();
       placeWall(art, wall);
-      drawWall(art, wall.axis, obsidian.sides[wall.owner], 1, wall.kind, wall);
+      drawWall(art, wall.axis, color, 1, wall.kind, wall);
       this.walls.set(key, { art, appearance });
       this.layers.walls.addChild(art);
-      if (animate) {
+      if (previous) {
         art.scale.set(motion.dropScale);
         art.alpha = 0;
+        this.effects.place(wall, previous, game);
         this.tweens.start(
           art,
           { x: art.x, y: art.y, scale: 1, alpha: 1 },
-          this.duration(motion.dropMs),
+          this.effects.duration(motion.dropMs),
           motion.easeOutCubic,
+          (p) => {
+            const low = 1 - motion.dropOvershoot;
+            const scale =
+              p < motion.dropSettleAt
+                ? motion.dropScale + (low - motion.dropScale) * motion.easeOutCubic(p / motion.dropSettleAt)
+                : low +
+                  motion.dropOvershoot *
+                    motion.easeOutCubic((p - motion.dropSettleAt) / (1 - motion.dropSettleAt));
+            art.scale.y = scale;
+          },
         );
       }
     }
     for (const key of remaining) {
       const piece = this.walls.get(key);
       if (!piece) continue;
+      const wall = oldWalls.get(key);
+      if (wall?.kind === "phantom") this.effects.phantom(wall, true);
       this.tweens.cancel(piece.art);
       piece.art.destroy();
       this.walls.delete(key);

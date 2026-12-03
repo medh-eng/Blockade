@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { legalMoves, RULE_SETS, WALL_TYPES } from "@obelisk/engine";
 import type { Action, Game, Side } from "@obelisk/engine";
+import { motion } from "../../board/motion";
+import type { CSSProperties } from "react";
 import { playCue } from "../../audio";
 import { REFUSALS, RULE_NAMES, SIDE_NAMES, WALL_NAMES } from "./LocalMatch";
 import type { MatchSource } from "./MatchSource";
@@ -60,6 +62,10 @@ function DuelSheet({
   toggleConfirmPlacement: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const reducedMotion = useAppStore((state) => state.settings.reducedMotion);
+  const batterySaver = useAppStore((state) => state.settings.batterySaver);
+  const toggleReducedMotion = useAppStore((state) => state.toggleReducedMotion);
+  const toggleBatterySaver = useAppStore((state) => state.toggleBatterySaver);
   useEffect(() => {
     ref.current?.showModal();
   }, []);
@@ -80,6 +86,14 @@ function DuelSheet({
           <label className="shell-button placement-setting">
             <input type="checkbox" checked={confirmPlacement} onChange={toggleConfirmPlacement} />
             Confirm dragged walls
+          </label>
+          <label className="shell-button placement-setting">
+            <input type="checkbox" checked={reducedMotion} onChange={toggleReducedMotion} />
+            Reduce motion
+          </label>
+          <label className="shell-button placement-setting">
+            <input type="checkbox" checked={batterySaver} onChange={toggleBatterySaver} />
+            Battery saver
           </label>
           <button className="shell-button" type="button" onClick={showRules}>
             How to play
@@ -129,10 +143,13 @@ export function MatchScreen({
   scenario: boolean;
   onHome: () => void;
 }) {
-  const { game, feedback } = useSyncExternalStore(source.subscribe, source.state, source.state);
+  const snapshot = useSyncExternalStore(source.subscribe, source.state, source.state);
+  const { game, feedback, cue } = snapshot;
+  const reducedMotion = useAppStore((state) => state.settings.reducedMotion);
+  const batterySaver = useAppStore((state) => state.settings.batterySaver);
   const confirmPlacement = useAppStore((state) => state.settings.confirmPlacement);
   const toggleConfirmPlacement = useAppStore((state) => state.toggleConfirmPlacement);
-  const placement = useWallPlacement(game, confirmPlacement, (wall, kind) =>
+  const placement = useWallPlacement(game, confirmPlacement, reducedMotion || scenario, (wall, kind) =>
     submit({ type: "wall", wall, kind }),
   );
   const { selected, axis } = placement;
@@ -175,6 +192,19 @@ export function MatchScreen({
       className="duel"
       data-screen="match"
       data-motion={scenario ? "off" : undefined}
+      data-reduced-motion={reducedMotion}
+      style={
+        {
+          "--motion-turn": `${motion.turnMs}ms`,
+          "--motion-snap": `${motion.snapMs}ms`,
+          "--motion-result": `${motion.resultMs}ms`,
+          "--motion-result-delay": `${motion.winMs - motion.resultMs}ms`,
+          "--motion-turn-reduced": `${motion.turnMs * motion.reducedFactor}ms`,
+          "--motion-snap-reduced": `${motion.snapMs * motion.reducedFactor}ms`,
+          "--motion-result-reduced": `${motion.resultMs * motion.reducedFactor}ms`,
+          "--motion-result-delay-reduced": `${(motion.winMs - motion.resultMs) * motion.reducedFactor}ms`,
+        } as CSSProperties
+      }
       aria-label={`${RULE_NAMES[ruleSet]} duel`}
     >
       <header className="duel-heading">
@@ -202,6 +232,9 @@ export function MatchScreen({
             axis={axis}
             onMove={(to) => submit({ type: "move", to })}
             pendingWall={placement.placement?.wall}
+            reducedMotion={reducedMotion}
+            batterySaver={batterySaver}
+            invalidSignal={placement.invalidSignal ?? (cue === "invalid" ? snapshot : null)}
             onWall={placement.tap}
             onRotate={placement.rotate}
             onCancel={placement.clear}
@@ -236,6 +269,11 @@ export function MatchScreen({
         {placement.ghost && (
           <span
             className={`placement-ghost side-${turn} ${placement.ghost.legal ? "snapped" : "invalid"}`}
+            key={
+              placement.ghost.legal
+                ? `${placement.ghost.x}:${placement.ghost.y}:${placement.ghost.axis}`
+                : "free"
+            }
             aria-hidden="true"
             data-drag-ghost={placement.ghost.legal ? "snapped" : "invalid"}
             style={{
@@ -250,7 +288,11 @@ export function MatchScreen({
       </div>
       <PlayerBar side={0} game={game} />
       {result ? (
-        <section className="duel-tray duel-result" aria-label="Match result">
+        <section
+          className="duel-tray duel-result"
+          data-goal={result.reason === "goal"}
+          aria-label="Match result"
+        >
           <p>{explanation}</p>
           <button type="button" className="shell-button shell-primary" onClick={rematch}>
             Rematch
