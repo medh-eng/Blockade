@@ -21,6 +21,7 @@ type Props = BoardState & {
 };
 
 export function BoardCanvas(props: Props) {
+  const { game, steps, selected, axis, pendingWall, race, previewRoute, dragging } = props;
   const mount = useRef<HTMLDivElement>(null);
   const view = useRef<BoardView | null>(null);
   const pointer = useRef<number | null>(null);
@@ -48,8 +49,11 @@ export function BoardCanvas(props: Props) {
   }, []);
 
   useLayoutEffect(() => {
-    view.current?.update(props, props.pendingWall ?? target ?? keyboard);
-  }, [props, target, keyboard]);
+    view.current?.update(
+      { game, steps, selected, axis, pendingWall, race, previewRoute, dragging },
+      pendingWall ?? target ?? keyboard,
+    );
+  }, [game, steps, selected, axis, pendingWall, race, previewRoute, dragging, target, keyboard]);
 
   function hit(event: PointerEvent<HTMLDivElement>): Cell | null {
     return hitBoard(

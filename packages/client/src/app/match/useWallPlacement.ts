@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { MouseEvent, PointerEvent } from "react";
-import type { Axis, Game, Refusal, WallAnchor, WallType } from "@obelisk/engine";
+import type { Axis, Game, Refusal, WallAnchor, WallPreview, WallType } from "@obelisk/engine";
 import { emitBoardEvent } from "../../board/events";
 import { SIZE } from "../../board/geometry";
 import { motion } from "../../board/motion";
@@ -28,19 +28,26 @@ type Ghost = {
   thickness: number;
   axis: Axis;
   legal: boolean;
+  wall: WallAnchor | null;
+  preview: WallPreview | null;
 };
+
+export type WallDraft = { wall: WallAnchor; kind: WallType };
 
 export function useWallPlacement(
   game: Game,
   confirmPlacement: boolean,
   place: (wall: WallAnchor, kind: WallType) => void,
+  initialDraft?: WallDraft,
 ) {
   const board = useRef<HTMLDivElement>(null);
   const gesture = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
-  const [selected, setSelected] = useState<WallType | null>(null);
-  const [axis, setAxis] = useState<Axis>("horizontal");
-  const [pending, setPending] = useState<{ wall: WallAnchor; explicit: boolean; game: Game } | null>(null);
+  const [selected, setSelected] = useState<WallType | null>(initialDraft?.kind ?? null);
+  const [axis, setAxis] = useState<Axis>(initialDraft?.wall.axis ?? "horizontal");
+  const [pending, setPending] = useState<{ wall: WallAnchor; explicit: boolean; game: Game } | null>(
+    initialDraft ? { wall: initialDraft.wall, explicit: false, game } : null,
+  );
   const [ghost, setGhost] = useState<Ghost | null>(null);
   const returning = useRef<HTMLSpanElement>(null);
   const [refusal, setRefusal] = useState<{ reason: Refusal; game: Game } | null>(null);
@@ -104,7 +111,7 @@ export function useWallPlacement(
     const bounds = board.current?.querySelector('[data-ready="true"]')?.getBoundingClientRect();
     const point = { x: pointAt.clientX, y: pointAt.clientY - boardMetrics.dragLift };
     const wall = bounds ? nearestGroove(bounds, point, axis) : null;
-    const { reason } = previewSnap(game, wall, kind);
+    const { reason, preview } = previewSnap(game, wall, kind);
     const position = bounds && wall && !reason ? groovePoint(bounds, wall) : point;
     const scale = (bounds?.width ?? SIZE) / SIZE;
     return {
@@ -114,6 +121,8 @@ export function useWallPlacement(
         ...position,
         axis,
         legal: !reason,
+        wall,
+        preview,
         length: (boardMetrics.pitch * 2 - boardMetrics.wallEndGap) * scale,
         thickness: boardMetrics.wallThickness * scale,
       },
@@ -125,7 +134,15 @@ export function useWallPlacement(
     if (wall && !sameGroove(drag.last, wall)) emitBoardEvent({ type: "grooveTick" });
     drag.last = wall;
     drag.legal = reason ? null : wall;
-    setGhost(art);
+    setGhost((previous) =>
+      previous?.x === art.x &&
+      previous.y === art.y &&
+      previous.axis === art.axis &&
+      previous.length === art.length &&
+      previous.preview === art.preview
+        ? previous
+        : art,
+    );
   }
 
   function tray(kind: WallType) {
@@ -220,6 +237,12 @@ export function useWallPlacement(
     selected,
     axis,
     placement,
+    previewWall: ghost?.wall ?? placement?.wall,
+    preview: ghost
+      ? ghost.preview
+      : placement && selected
+        ? previewSnap(game, placement.wall, selected).preview
+        : null,
     ghost,
     returning,
     clear,
