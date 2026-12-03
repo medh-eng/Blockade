@@ -25,11 +25,11 @@ The prototype clears and redraws everything each time, at a fixed size. Animatio
 
 ## Acceptance (all must be true)
 
-- [ ] Moving a pawn tweens it; placing a wall animates in (simple versions; the full juice is P1-05)
-- [ ] No full redraw per state change (verified by a counter or comment in code)
-- [ ] Board stays crisp at 360 px and 1280 px wide
-- [ ] Keyboard play still works
-- [ ] Screenshots for all scenarios updated
+- [x] Moving a pawn tweens it; placing a wall animates in (simple versions; the full juice is P1-05)
+- [x] No full redraw per state change (verified by a counter or comment in code)
+- [x] Board stays crisp at 360 px and 1280 px wide
+- [x] Keyboard play still works
+- [x] Screenshots for all scenarios updated
 
 ## Out of scope
 

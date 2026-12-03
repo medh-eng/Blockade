@@ -5,7 +5,9 @@ import { playCue } from "../../audio";
 import { RULE_NAMES, SIDE_NAMES, WALL_NAMES } from "./LocalMatch";
 import type { MatchSource } from "./MatchSource";
 
-const Board = lazy(() => import("../../Board").then(({ Board }) => ({ default: Board })));
+const Board = lazy(() =>
+  import("../../board/BoardCanvas").then(({ BoardCanvas }) => ({ default: BoardCanvas })),
+);
 type Sheet = "menu" | "rules" | "resign";
 
 function PlayerBar({ side, game }: { side: Side; game: Game }) {
