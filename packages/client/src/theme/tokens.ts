@@ -55,3 +55,22 @@ export const boardMetrics = {
   pawnShadow: { x: 1, y: 13, width: 19, height: 9 },
   pawnHalo: { y: 1, radius: 24, rimRadius: 22, stroke: 1.3 },
 } as const;
+
+export const fxArt = {
+  stepLift: 6,
+  jumpLift: 14,
+  jumpTrailRadius: 8,
+  chipWidth: 4,
+  chipHeight: 2,
+  dustSpread: 14,
+  chipsSpread: 26,
+  shardsSpread: 44,
+  wallKick: 2,
+  invalidKick: 4,
+  pipRadius: 3,
+  sweepSize: 13,
+  routeStroke: 3,
+  crownDrop: 26,
+  crownOffset: 20,
+  crown: [-12, 4, -15, -8, -6, -2, 0, -10, 6, -2, 15, -8, 12, 4],
+} as const;
