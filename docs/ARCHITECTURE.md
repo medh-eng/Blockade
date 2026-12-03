@@ -72,6 +72,8 @@
 ## 4. Client design
 
 - **React owns the screens and the panels; Pixi owns the board canvas.** The board receives `{ game, uiState }` and emits intents (`move(cell)`, `wall(anchor, kind)`). It never calls the engine to change state. The match controller does that.
+- **Board rendering.** `BoardView` caches the terrain and updates individual pieces on state changes. Its Pixi ticker runs during animations. `BoardCanvas` converts pointer and keyboard input into intents using the same board geometry as the renderer.
+
 - **Match controller** (`app/match/MatchSource.ts`): one interface, `MatchSource`, with these implementations:
   - `LocalMatch` (Pass & Play)
   - `BotMatch` (the bot thinks in a worker)

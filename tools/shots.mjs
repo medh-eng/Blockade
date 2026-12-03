@@ -38,6 +38,16 @@ async function takeShot(browser, address, scenario, { width, height, ...device }
       );
     });
     if (!fits) throw new Error(`Scenario "${scenario}" overflows at ${width}×${height}.`);
+    const sharp = await page.locator('[data-ready="true"] canvas').evaluate((canvas) => {
+      const bounds = canvas.getBoundingClientRect();
+      const resolution = Math.min(window.devicePixelRatio, 2);
+      return (
+        Math.abs(canvas.width - bounds.width * resolution) <= 1 &&
+        Math.abs(canvas.height - bounds.height * resolution) <= 1
+      );
+    });
+    if (!sharp)
+      throw new Error(`Scenario "${scenario}" canvas has the wrong resolution at ${width}×${height}.`);
     if (errors.length) throw new Error(`Scenario "${scenario}" reported: ${errors.join("; ")}`);
 
     const filename = `${scenario}-${width}x${height}.png`;
