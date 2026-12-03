@@ -147,7 +147,8 @@ a {
   --space-top: max(var(--gutter), env(safe-area-inset-top));
   --space-bottom: max(var(--gutter), env(safe-area-inset-bottom));
   --hud-size: calc(
-    var(--heading-row) + 2 * var(--player-row) + var(--status-row) + var(--tray-row) + var(--actions-row)
+    var(--heading-row) + 2 * var(--player-row) + var(--status-row) + var(--race-row) + var(--tray-row) +
+      var(--actions-row)
   );
   --board-side: min(
     calc(100dvw - var(--space-left) - var(--space-right)),
@@ -158,6 +159,7 @@ a {
     "heading" var(--heading-row)
     "." minmax(0, 1fr)
     "rival" var(--player-row)
+    "race" var(--race-row)
     "status" var(--status-row)
     "board" var(--board-side)
     "player" var(--player-row)
@@ -387,6 +389,7 @@ a {
       "board ." minmax(0, 1fr)
       "board heading" var(--heading-row)
       "board rival" var(--player-row)
+      "board race" var(--race-row)
       "board status" var(--status-row)
       "board player" var(--player-row)
       "board tray" var(--tray-row)
@@ -456,4 +459,70 @@ a {
   display: flex;
   align-items: center;
   gap: var(--gap);
+}
+
+.race-meter {
+  grid-area: race;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--gap);
+  padding-inline: var(--gap);
+  color: var(--quiet);
+  font-size: var(--small);
+}
+
+.race-meter strong {
+  color: var(--side);
+  font-variant-numeric: tabular-nums;
+}
+
+.race-track {
+  height: var(--race-track);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--side);
+}
+
+.race-track i {
+  display: block;
+  width: var(--race-share);
+  height: 100%;
+  background: var(--side);
+  transition: width var(--race-transition) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .race-track i {
+    transition: none;
+  }
+}
+
+.route-delta {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, calc(-100% - var(--route-badge-offset)));
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  white-space: nowrap;
+  padding: var(--pip-gap) var(--gap);
+  color: var(--text);
+  background: var(--surface);
+  border: var(--stroke) solid currentColor;
+  border-radius: var(--radius);
+  font: 700 1rem/1 var(--display);
+  pointer-events: none;
+}
+
+.route-delta[data-tone="green"] {
+  color: var(--detour-green);
+}
+
+.route-delta[data-tone="gold"] {
+  color: var(--detour-gold);
+}
+
+.route-delta small {
+  color: var(--quiet);
 }

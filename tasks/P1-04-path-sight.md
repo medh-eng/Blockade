@@ -22,10 +22,10 @@ Our signature readability feature (VISION #1, DECISIONS D-004). It makes the str
 
 ## Acceptance (all must be true)
 
-- [ ] The preview badge matches `previewWall` deltas exactly (unit test on a scenario)
+- [x] The preview badge matches `previewWall` deltas exactly (unit test on a scenario)
 - [ ] No frame drops while dragging (preview cached per anchor, recomputed only on groove change)
-- [ ] Off switch works
-- [ ] Screenshot scenario `drag-preview` added
+- [x] Off switch works
+- [x] Screenshot scenario `drag-preview` added
 
 ## Pon's phone check
 

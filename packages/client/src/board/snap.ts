@@ -1,5 +1,5 @@
 import { BOARD_SIZE, previewWall } from "@obelisk/engine";
-import type { Axis, Game, WallAnchor, WallType } from "@obelisk/engine";
+import type { Axis, Game, WallAnchor, WallPreview, WallType } from "@obelisk/engine";
 import { EDGE, PITCH, SIZE } from "./geometry.ts";
 import { boardMetrics } from "../theme/tokens.ts";
 
@@ -18,10 +18,22 @@ export function nearestGroove(board: BoardBounds, point: Point, axis: Axis): Wal
   return { row, col, axis };
 }
 
+const previews = new WeakMap<Game, Map<string, WallPreview>>();
+
 export function previewSnap(game: Game, wall: WallAnchor | null, kind: WallType) {
-  if (!wall) return { wall: null, reason: "bounds" } as const;
-  const { reason } = previewWall(game, wall, kind);
-  return { wall, reason };
+  if (!wall) return { wall: null, reason: "bounds", preview: null } as const;
+  let cached = previews.get(game);
+  if (!cached) {
+    cached = new Map();
+    previews.set(game, cached);
+  }
+  const key = `${wall.row}:${wall.col}:${wall.axis}:${kind}`;
+  let preview = cached.get(key);
+  if (!preview) {
+    preview = previewWall(game, wall, kind);
+    cached.set(key, preview);
+  }
+  return { wall, reason: preview.reason, preview };
 }
 
 export function groovePoint(board: BoardBounds, wall: WallAnchor): Point {

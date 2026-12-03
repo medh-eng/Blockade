@@ -1,6 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { legalMoves, RULE_SETS, WALL_TYPES } from "@obelisk/engine";
 import type { Action, Game, Side } from "@obelisk/engine";
+import { groovePoint } from "../../board/snap";
+import { pathDelta, readRace } from "../../board/pathSight";
+import { RaceMeter } from "./RaceMeter";
 import { playCue } from "../../audio";
 import { REFUSALS, RULE_NAMES, SIDE_NAMES, WALL_NAMES } from "./LocalMatch";
 import type { MatchSource } from "./MatchSource";
@@ -60,6 +63,8 @@ function DuelSheet({
   toggleConfirmPlacement: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const pathSight = useAppStore((state) => state.settings.pathSight);
+  const togglePathSight = useAppStore((state) => state.togglePathSight);
   useEffect(() => {
     ref.current?.showModal();
   }, []);
@@ -80,6 +85,10 @@ function DuelSheet({
           <label className="shell-button placement-setting">
             <input type="checkbox" checked={confirmPlacement} onChange={toggleConfirmPlacement} />
             Confirm dragged walls
+          </label>
+          <label className="shell-button placement-setting">
+            <input type="checkbox" checked={pathSight} onChange={togglePathSight} />
+            Path Sight
           </label>
           <button className="shell-button" type="button" onClick={showRules}>
             How to play
@@ -132,9 +141,22 @@ export function MatchScreen({
   const { game, feedback } = useSyncExternalStore(source.subscribe, source.state, source.state);
   const confirmPlacement = useAppStore((state) => state.settings.confirmPlacement);
   const toggleConfirmPlacement = useAppStore((state) => state.toggleConfirmPlacement);
-  const placement = useWallPlacement(game, confirmPlacement, (wall, kind) =>
-    submit({ type: "wall", wall, kind }),
+  const pathSight = useAppStore((state) => state.settings.pathSight);
+  const scenarioDraft = useAppStore((state) => state.scenarioDraft);
+  const race = useMemo(() => readRace(game), [game]);
+  const steps = useMemo(() => legalMoves(game), [game]);
+  const placement = useWallPlacement(
+    game,
+    confirmPlacement,
+    (wall, kind) => submit({ type: "wall", wall, kind }),
+    scenarioDraft,
   );
+  const preview = pathSight && placement.preview?.legal ? placement.preview : null;
+  const delta = preview && pathDelta(preview);
+  const badge =
+    delta &&
+    placement.previewWall &&
+    groovePoint({ left: 0, top: 0, width: 100, height: 100 }, placement.previewWall);
   const { selected, axis } = placement;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const { result, ruleSet, turn } = game;
@@ -183,6 +205,7 @@ export function MatchScreen({
         <span className="quiet">Pass &amp; Play</span>
       </header>
       <PlayerBar side={1} game={game} />
+      <RaceMeter paths={race} turn={turn} />
       <div className={`duel-status side-${turn}`} role="status" aria-atomic="true">
         <strong>{status}</strong>
         {!result && feedback && <span className="quiet">{feedback}</span>}
@@ -197,7 +220,10 @@ export function MatchScreen({
         >
           <Board
             game={game}
-            steps={legalMoves(game)}
+            steps={steps}
+            race={pathSight ? race : undefined}
+            previewRoute={preview?.rivalPath}
+            dragging={Boolean(placement.ghost)}
             selected={selected}
             axis={axis}
             onMove={(to) => submit({ type: "move", to })}
@@ -207,6 +233,16 @@ export function MatchScreen({
             onCancel={placement.clear}
           />
         </Suspense>
+        {delta && badge && (
+          <output
+            className="route-delta"
+            data-tone={delta.tone}
+            style={{ left: `${badge.x}%`, top: `${badge.y}%` }}
+          >
+            <span aria-label={`Rival plus ${delta.rival} steps`}>+{delta.rival}</span>
+            {delta.own > 0 && <small>You +{delta.own}</small>}
+          </output>
+        )}
         {placement.refusal && (
           <p className="placement-toast" role="alert">
             {REFUSALS[placement.refusal]}
