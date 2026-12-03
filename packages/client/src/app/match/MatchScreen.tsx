@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { legalMoves, RULE_SETS, WALL_TYPES } from "@obelisk/engine";
-import type { Action, Axis, Game, Side, WallType } from "@obelisk/engine";
+import type { Action, Game, Side } from "@obelisk/engine";
 import { playCue } from "../../audio";
-import { RULE_NAMES, SIDE_NAMES, WALL_NAMES } from "./LocalMatch";
+import { REFUSALS, RULE_NAMES, SIDE_NAMES, WALL_NAMES } from "./LocalMatch";
 import type { MatchSource } from "./MatchSource";
+import { useAppStore } from "../store";
+import { useWallPlacement } from "./useWallPlacement";
 
 const Board = lazy(() =>
   import("../../board/BoardCanvas").then(({ BoardCanvas }) => ({ default: BoardCanvas })),
@@ -45,6 +47,8 @@ function DuelSheet({
   showRules,
   onHome,
   onResign,
+  confirmPlacement,
+  toggleConfirmPlacement,
 }: {
   sheet: Sheet;
   game: Game;
@@ -52,6 +56,8 @@ function DuelSheet({
   showRules: () => void;
   onHome: () => void;
   onResign: () => void;
+  confirmPlacement: boolean;
+  toggleConfirmPlacement: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -71,6 +77,10 @@ function DuelSheet({
       <h2 id="sheet-title">{title}</h2>
       {sheet === "menu" && (
         <>
+          <label className="shell-button placement-setting">
+            <input type="checkbox" checked={confirmPlacement} onChange={toggleConfirmPlacement} />
+            Confirm dragged walls
+          </label>
           <button className="shell-button" type="button" onClick={showRules}>
             How to play
           </button>
@@ -120,8 +130,12 @@ export function MatchScreen({
   onHome: () => void;
 }) {
   const { game, feedback } = useSyncExternalStore(source.subscribe, source.state, source.state);
-  const [selected, setSelected] = useState<WallType | null>(null);
-  const [axis, setAxis] = useState<Axis>("horizontal");
+  const confirmPlacement = useAppStore((state) => state.settings.confirmPlacement);
+  const toggleConfirmPlacement = useAppStore((state) => state.toggleConfirmPlacement);
+  const placement = useWallPlacement(game, confirmPlacement, (wall, kind) =>
+    submit({ type: "wall", wall, kind }),
+  );
+  const { selected, axis } = placement;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const { result, ruleSet, turn } = game;
   const kinds = WALL_TYPES.filter((kind) => RULE_SETS[ruleSet].stock[kind] > 0);
@@ -142,23 +156,18 @@ export function MatchScreen({
 
   function submit(action: Action) {
     if (result || sheet) return;
-    if (source.submit(action)) setSelected(null);
+    if (source.submit(action)) placement.clear();
     const cue = source.state().cue;
     if (sound && !scenario && cue) playCue(cue);
   }
 
-  function rotate() {
-    if (selected && !result) setAxis((previous) => (previous === "horizontal" ? "vertical" : "horizontal"));
-  }
-
   function rematch() {
-    setSelected(null);
-    setAxis("horizontal");
+    placement.clear();
     source.rematch();
   }
 
   const boardHelp = selected
-    ? `Tap a groove to place a ${axis} wall. Keyboard arrows to aim, Enter to place, R to rotate, Escape to cancel.`
+    ? `Tap a groove twice to place a ${axis} wall. Keyboard arrows to aim, Enter twice to place, R to rotate, Escape to cancel.`
     : "Tap a marked cell to move. Keyboard arrows to aim and Enter to move.";
 
   return (
@@ -178,7 +187,7 @@ export function MatchScreen({
         <strong>{status}</strong>
         {!result && feedback && <span className="quiet">{feedback}</span>}
       </div>
-      <div className="duel-board">
+      <div className="duel-board" ref={placement.board}>
         <Suspense
           fallback={
             <div className="board-viewport">
@@ -192,13 +201,52 @@ export function MatchScreen({
             selected={selected}
             axis={axis}
             onMove={(to) => submit({ type: "move", to })}
-            onWall={(wall) => {
-              if (selected) submit({ type: "wall", wall, kind: selected });
-            }}
-            onRotate={rotate}
-            onCancel={() => setSelected(null)}
+            pendingWall={placement.placement?.wall}
+            onWall={placement.tap}
+            onRotate={placement.rotate}
+            onCancel={placement.clear}
           />
         </Suspense>
+        {placement.refusal && (
+          <p className="placement-toast" role="alert">
+            {REFUSALS[placement.refusal]}
+          </p>
+        )}
+        {placement.placement?.explicit && (
+          <div className="placement-confirm">
+            <button
+              className="shell-button"
+              type="button"
+              aria-label="Confirm wall placement"
+              onClick={placement.confirm}
+            >
+              ✓
+            </button>
+            <button
+              className="shell-button"
+              type="button"
+              aria-label="Cancel wall placement"
+              onClick={placement.clear}
+            >
+              ✕
+            </button>
+          </div>
+        )}
+        <span className="placement-ghost invalid" aria-hidden="true" ref={placement.returning} />
+        {placement.ghost && (
+          <span
+            className={`placement-ghost side-${turn} ${placement.ghost.legal ? "snapped" : "invalid"}`}
+            aria-hidden="true"
+            data-drag-ghost={placement.ghost.legal ? "snapped" : "invalid"}
+            style={{
+              left: placement.ghost.x,
+              top: placement.ghost.y,
+              width: placement.ghost.length,
+              height: placement.ghost.thickness,
+              rotate: placement.ghost.axis === "horizontal" ? undefined : "90deg",
+            }}
+          />
+        )}
       </div>
       <PlayerBar side={0} game={game} />
       {result ? (
@@ -217,7 +265,7 @@ export function MatchScreen({
               disabled={stock[kind] === 0}
               type="button"
               key={kind}
-              onClick={() => setSelected((current) => (current === kind ? null : kind))}
+              {...placement.tray(kind)}
             >
               <span className={`wall-icon ${kind}`} aria-hidden="true">
                 <i />
@@ -234,7 +282,7 @@ export function MatchScreen({
           className="shell-button"
           type="button"
           disabled={!selected || Boolean(result)}
-          onClick={rotate}
+          onClick={placement.rotate}
         >
           Rotate{selected ? ` · ${axis === "horizontal" ? "H" : "V"}` : ""}
         </button>
@@ -260,8 +308,10 @@ export function MatchScreen({
           close={() => setSheet(null)}
           showRules={() => setSheet("rules")}
           onHome={onHome}
+          confirmPlacement={confirmPlacement}
+          toggleConfirmPlacement={toggleConfirmPlacement}
           onResign={() => {
-            setSelected(null);
+            placement.clear();
             source.resign();
             setSheet(null);
           }}

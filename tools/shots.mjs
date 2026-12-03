@@ -2,6 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { preview } from "vite";
+import { verifyWallPlacement } from "./wall-drag.mjs";
 import { SCENARIOS } from "../packages/client/src/scenarios/index.ts";
 
 const output = new URL("../artifacts/shots/", import.meta.url);
@@ -75,6 +76,7 @@ try {
     for (const { name } of SCENARIOS) {
       await takeShot(browser, address, name, phone);
     }
+    await verifyWallPlacement(browser, address, phone, output);
     for (const viewport of openingSizes) {
       await takeShot(browser, address, "opening", viewport);
     }

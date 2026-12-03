@@ -24,11 +24,11 @@ Placing walls is the core physical act of this game. It must be fast, precise an
 
 ## Acceptance (all must be true)
 
-- [ ] Drag, snap and drop works with mouse and touch (Playwright drag test on the `opening` scenario)
-- [ ] No wall is ever placed on a groove that wasn't highlighted
-- [ ] Tap-to-place works with no drag at all
-- [ ] Refusal toasts use the RULES refusal reasons
-- [ ] Snap logic has unit tests
+- [x] Drag, snap and drop works with mouse and touch (Playwright drag test on the `opening` scenario)
+- [x] No wall is ever placed on a groove that wasn't highlighted
+- [x] Tap-to-place works with no drag at all
+- [x] Refusal toasts use the RULES refusal reasons
+- [x] Snap logic has unit tests
 
 ## Pon's phone check
 

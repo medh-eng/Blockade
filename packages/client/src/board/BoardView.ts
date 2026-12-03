@@ -15,6 +15,7 @@ export type BoardState = {
   steps: readonly Cell[];
   selected: WallType | null;
   axis: Axis;
+  pendingWall?: WallAnchor;
 };
 
 const sides = [0, 1] as const;
