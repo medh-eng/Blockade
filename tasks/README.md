@@ -69,7 +69,7 @@ When two PRs touch the same file, merge one, then ask the other agent to rebase.
 | P2-09 | [Share card image](P2-09-share-card.md)                                                                  | P2-08               | S    | medium     | todo   |
 | P2-10 | [Home screen and local profile and stats](P2-10-home-profile.md)                                         | P2-03, P2-07        | M    | medium     | todo   |
 | P2-11 | [Signed release AAB workflow](P2-11-release-aab.md)                                                      | P1-12               | S    | medium     | todo   |
-| P3-01 | [Server scaffold: Worker, Durable Objects, D1, CI deploy](P3-01-server-scaffold.md)                      | P0-05               | M    | medium     | todo   |
+| P3-01 | [Server scaffold: Worker, Durable Objects, D1, CI deploy](P3-01-server-scaffold.md)                      | P0-05               | M    | medium     | review |
 | P3-02 | [MatchRoom: authoritative rules, server clocks, alarms, settle once](P3-02-match-room.md)                | P3-01               | L    | **hard**   | todo   |
 | P3-03 | [Guest identity and profile API](P3-03-guest-identity.md)                                                | P3-01               | S    | medium     | todo   |
 | P3-04 | [Client net layer, OnlineMatch, reconnect](P3-04-online-client.md)                                       | P3-02, P3-03, P1-01 | L    | **hard**   | todo   |

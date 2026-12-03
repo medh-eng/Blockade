@@ -25,6 +25,7 @@ Tick these off in this file as you go. Each item says **when** it is needed, so 
 ## Before Phase 3 (by about Jan 26)
 
 - [ ] **Cloudflare account** (free). Create an API token with "Edit Workers" + "D1" permissions and add it as the GitHub secret `CLOUDFLARE_API_TOKEN`, plus `CLOUDFLARE_ACCOUNT_ID`.
+- [ ] **Cloudflare D1 database.** Create a database named `obelisk` in that account and add its ID as the GitHub Actions variable `CLOUDFLARE_D1_DATABASE_ID`.
 - [ ] **Domain** for the web app and friend links (e.g. `playobelisk.com`). Add it to Cloudflare.
 - [ ] **Google Cloud OAuth client** (Android + Web) for "Continue with Google" (P3-09). The agent will tell you the SHA-256 fingerprint to register.
 - [ ] **Sentry account** (free), create two projects (client, worker), and add the DSNs as secrets.

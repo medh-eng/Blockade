@@ -1,0 +1,19 @@
+name = "obelisk"
+main = "src/index.ts"
+compatibility_date = "2026-08-15"
+
+[durable_objects]
+bindings = [
+  { name = "MATCH_ROOMS", class_name = "MatchRoom" },
+  { name = "MATCHMAKER", class_name = "Matchmaker" },
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MatchRoom", "Matchmaker"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "obelisk"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

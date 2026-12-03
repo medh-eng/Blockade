@@ -23,9 +23,11 @@ The foundation for every online feature, on a single vendor (DECISIONS D-002).
 
 ## Acceptance (all must be true)
 
-- [ ] `wrangler dev` serves /health locally
-- [ ] The server imports the engine via `@obelisk/engine` and bundles fine
+- [x] `wrangler dev` serves /health locally
+- [x] The server imports the engine via `@obelisk/engine` and bundles fine
 - [ ] Deploy workflow succeeds once Pon adds the secrets
+
+The local D1 migration and Worker bundle are verified. The deployment check requires the Cloudflare settings in [SERVER.md](../docs/SERVER.md).
 
 ## Pon's phone check
 
