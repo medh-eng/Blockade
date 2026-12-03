@@ -10,7 +10,7 @@ export const WALL_NAMES: Record<WallType, string> = {
   gate: "Phase Gate",
 };
 
-const REFUSALS: Record<Refusal, string> = {
+export const REFUSALS: Record<Refusal, string> = {
   move: "Choose a marked cell.",
   bounds: "Place the wall inside the board.",
   stock: "That wall type is spent.",

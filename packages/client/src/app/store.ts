@@ -9,11 +9,12 @@ type AppState = {
   match: MatchSource | null;
   scenarioMode: boolean;
   ruleSet: RuleSet["id"];
-  settings: { sound: boolean };
+  settings: { sound: boolean; confirmPlacement: boolean };
   changeScreen: (screen: Screen) => void;
   selectRules: (ruleSet: RuleSet["id"]) => void;
   startDuel: () => void;
   toggleSound: () => void;
+  toggleConfirmPlacement: () => void;
 };
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -21,9 +22,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   match: null,
   scenarioMode: false,
   ruleSet: "classic",
-  settings: { sound: true },
+  settings: { sound: true, confirmPlacement: false },
   changeScreen: (screen) => set({ screen }),
   selectRules: (ruleSet) => set({ ruleSet }),
   startDuel: () => set({ match: new LocalMatch({ ruleSet: get().ruleSet }), scenarioMode: false }),
+  toggleConfirmPlacement: () =>
+    set(({ settings }) => ({ settings: { ...settings, confirmPlacement: !settings.confirmPlacement } })),
   toggleSound: () => set(({ settings }) => ({ settings: { ...settings, sound: !settings.sound } })),
 }));

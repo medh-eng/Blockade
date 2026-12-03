@@ -47,8 +47,8 @@ When two PRs touch the same file, merge one, then ask the other agent to rebase.
 | P0-05 | [Engine: notation, match records, replay, repetition draw, forced pass](P0-05-engine-notation.md)        | P0-04               | M    | medium     | done   |
 | P0-06 | [Engine: shortest path, wall preview and wall enumeration](P0-06-engine-paths-preview.md)                | P0-04               | M    | medium     | done   |
 | P1-01 | [App shell: screens, store, MatchSource and a full-screen match layout](P1-01-app-shell.md)              | P0-03, P0-04        | L    | medium     | done   |
-| P1-02 | [Board renderer v2: layered scene, responsive, theme tokens, animation loop](P1-02-board-renderer-v2.md) | P1-01               | L    | **hard**   | review |
-| P1-03 | [Wall drag from the tray, magnetic snap, rotate, confirm option](P1-03-wall-drag.md)                     | P1-02, P0-06        | M    | **hard**   | todo   |
+| P1-02 | [Board renderer v2: layered scene, responsive, theme tokens, animation loop](P1-02-board-renderer-v2.md) | P1-01               | L    | **hard**   | done   |
+| P1-03 | [Wall drag from the tray, magnetic snap, rotate, confirm option](P1-03-wall-drag.md)                     | P1-02, P0-06        | M    | **hard**   | review |
 | P1-04 | [Path Sight: route threads, race meter, drag preview](P1-04-path-sight.md)                               | P1-03               | M    | medium     | todo   |
 | P1-05 | [Motion and FX pack](P1-05-motion-fx.md)                                                                 | P1-02               | M    | medium     | todo   |
 | P1-06 | [AudioEngine v2: buses, cue registry, file override](P1-06-audio-engine.md)                              | P1-01               | M    | medium     | todo   |

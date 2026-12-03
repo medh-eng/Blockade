@@ -397,3 +397,63 @@ a {
     justify-content: center;
   }
 }
+
+.duel-board {
+  position: relative;
+}
+
+.tray-button {
+  touch-action: none;
+  user-select: none;
+}
+
+.placement-ghost {
+  position: fixed;
+  z-index: 2;
+  border-radius: var(--board-radius);
+  background: var(--side);
+  pointer-events: none;
+}
+
+.placement-ghost[data-drag-ghost] {
+  transform: translate(-50%, -50%);
+}
+
+.placement-ghost.snapped {
+  box-shadow: 0 0 var(--gap) var(--side);
+}
+
+.placement-ghost.invalid {
+  background: var(--danger);
+}
+
+.placement-ghost:not([data-drag-ghost]) {
+  inset: 0 auto auto 0;
+  opacity: 0;
+}
+
+.placement-toast,
+.placement-confirm {
+  position: absolute;
+  z-index: 1;
+  inset: auto var(--gap) var(--gap);
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.placement-toast {
+  padding: var(--gap);
+  border-radius: var(--board-radius);
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--stroke) var(--danger);
+  pointer-events: none;
+}
+
+.placement-setting {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}

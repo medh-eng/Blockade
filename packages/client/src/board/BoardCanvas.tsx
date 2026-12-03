@@ -48,7 +48,7 @@ export function BoardCanvas(props: Props) {
   }, []);
 
   useLayoutEffect(() => {
-    view.current?.update(props, target ?? keyboard);
+    view.current?.update(props, props.pendingWall ?? target ?? keyboard);
   }, [props, target, keyboard]);
 
   function hit(event: PointerEvent<HTMLDivElement>): Cell | null {
@@ -62,7 +62,7 @@ export function BoardCanvas(props: Props) {
 
   function confirm(at: Cell) {
     if (props.selected) props.onWall({ ...at, axis: props.axis });
-    else props.onMove(at);
+    else if (!sameCell(at, props.game.players[props.game.turn].at)) props.onMove(at);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -114,10 +114,6 @@ export function BoardCanvas(props: Props) {
         event.currentTarget.setPointerCapture(event.pointerId);
         setKeyboard(null);
         setTarget(at);
-      }}
-      onPointerMove={(event) => {
-        if (!event.isPrimary || status !== "ready") return;
-        if (props.selected) setTarget(hit(event));
       }}
       onPointerUp={(event) => {
         if (pointer.current !== event.pointerId) return;
