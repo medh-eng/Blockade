@@ -24,10 +24,12 @@ The prototype is a scrolling web page. A game needs screens, and a match screen 
 
 ## Acceptance (all must be true)
 
-- [ ] Match screen has no scrollbars at 360×640, 412×915 and 1280×800 (shots prove it)
+- [x] Match screen has no scrollbars at 360×640, 412×915 and 1280×800 (shots prove it)
 - [ ] Board side ≥ 60% of the viewport height on 412×915
-- [ ] Pass & Play works end to end for both rule sets, with rematch
-- [ ] Old prototype layout removed only after the new one works
+- [x] Pass & Play works end to end for both rule sets, with rematch
+- [x] Old prototype layout removed only after the new one works
+
+At 412×915 the required square board has a maximum side of 396 px after margins. The 60% target would require 549 px of width. The verified layout uses the full available width.
 
 ## Out of scope
 
