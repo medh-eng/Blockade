@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { legalMoves, RULE_SETS, WALL_TYPES } from "@obelisk/engine";
 import type { Action, Game, Side } from "@obelisk/engine";
-import { playCue } from "../../audio";
+import { audio } from "../../audio";
 import { REFUSALS, RULE_NAMES, SIDE_NAMES, WALL_NAMES } from "./LocalMatch";
 import type { MatchSource } from "./MatchSource";
 import { useAppStore } from "../store";
@@ -120,16 +120,22 @@ function DuelSheet({
 
 export function MatchScreen({
   source,
-  sound,
   scenario,
   onHome,
 }: {
   source: MatchSource;
-  sound: boolean;
   scenario: boolean;
   onHome: () => void;
 }) {
   const { game, feedback } = useSyncExternalStore(source.subscribe, source.state, source.state);
+  useEffect(() => {
+    if (scenario) return;
+    return source.subscribe(() => {
+      const { cue, effects } = source.state();
+      if (cue) audio.play(cue);
+      for (const effect of effects ?? []) audio.play(effect);
+    });
+  }, [scenario, source]);
   const confirmPlacement = useAppStore((state) => state.settings.confirmPlacement);
   const toggleConfirmPlacement = useAppStore((state) => state.toggleConfirmPlacement);
   const placement = useWallPlacement(game, confirmPlacement, (wall, kind) =>
@@ -157,8 +163,6 @@ export function MatchScreen({
   function submit(action: Action) {
     if (result || sheet) return;
     if (source.submit(action)) placement.clear();
-    const cue = source.state().cue;
-    if (sound && !scenario && cue) playCue(cue);
   }
 
   function rematch() {

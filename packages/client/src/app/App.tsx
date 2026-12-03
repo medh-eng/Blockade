@@ -97,7 +97,7 @@ function Home() {
 }
 
 function Settings() {
-  const sound = useAppStore((state) => state.settings.sound);
+  const sound = useAppStore((state) => state.settings.soundOn);
   const toggleSound = useAppStore((state) => state.toggleSound);
   return (
     <main className="launcher" data-screen="settings">
@@ -125,7 +125,6 @@ export function App() {
   const screen = useAppStore((state) => state.screen);
   const match = useAppStore((state) => state.match);
   const scenarioMode = useAppStore((state) => state.scenarioMode);
-  const sound = useAppStore((state) => state.settings.sound);
 
   useEffect(() => {
     const restore = (event: PopStateEvent) => {
@@ -143,6 +142,6 @@ export function App() {
 
   if (screen === "settings") return <Settings />;
   if (screen === "match" && match)
-    return <MatchScreen source={match} sound={sound} scenario={scenarioMode} onHome={goHome} />;
+    return <MatchScreen source={match} scenario={scenarioMode} onHome={goHome} />;
   return <Home />;
 }

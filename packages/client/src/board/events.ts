@@ -1,4 +1,4 @@
-export type BoardEvent = { type: "grooveTick" };
+export type BoardEvent = { type: "grooveTick" | "wallPick" | "invalid" };
 export const boardEvents = new EventTarget();
 
 export function emitBoardEvent(event: BoardEvent) {

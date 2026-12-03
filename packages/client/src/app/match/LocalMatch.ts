@@ -82,17 +82,25 @@ export class LocalMatch implements MatchSource {
     ]
       .filter(Boolean)
       .join(" ");
+    const from = game.players[game.turn].at;
+    const jumped =
+      action.type === "move" && Math.abs(from.row - action.to.row) + Math.abs(from.col - action.to.col) > 1;
+    const effects: NonNullable<MatchState["effects"]>[number][] = [];
+    if (result.gatesLocked) effects.push("gateLock");
+    if (result.expired) effects.push("phantomExpire");
     const cue: MatchCue | null =
       next.result?.reason === "goal"
         ? "victory"
         : detour >= 4
           ? "detour"
           : action.type === "wall"
-            ? "wall"
+            ? "wallDrop"
             : action.type === "move"
-              ? "step"
+              ? jumped
+                ? "jump"
+                : "step"
               : null;
-    this.publish({ game: next, feedback: feedback || description, cue });
+    this.publish({ game: next, feedback: feedback || description, cue, effects });
     return true;
   }
 
@@ -102,7 +110,7 @@ export class LocalMatch implements MatchSource {
     this.publish({
       game: { ...game, result: { winner: otherSide(game.turn), reason: "resign" } },
       feedback: "",
-      cue: null,
+      cue: "defeat",
     });
   }
 

@@ -51,7 +51,7 @@ When two PRs touch the same file, merge one, then ask the other agent to rebase.
 | P1-03 | [Wall drag from the tray, magnetic snap, rotate, confirm option](P1-03-wall-drag.md)                     | P1-02, P0-06        | M    | **hard**   | review |
 | P1-04 | [Path Sight: route threads, race meter, drag preview](P1-04-path-sight.md)                               | P1-03               | M    | medium     | todo   |
 | P1-05 | [Motion and FX pack](P1-05-motion-fx.md)                                                                 | P1-02               | M    | medium     | todo   |
-| P1-06 | [AudioEngine v2: buses, cue registry, file override](P1-06-audio-engine.md)                              | P1-01               | M    | medium     | todo   |
+| P1-06 | [AudioEngine v2: buses, cue registry, file override](P1-06-audio-engine.md)                              | P1-01               | M    | medium     | review |
 | P1-07 | [Adaptive three-layer music](P1-07-adaptive-music.md)                                                    | P1-06               | M    | medium     | todo   |
 | P1-08 | [Haptics](P1-08-haptics.md)                                                                              | P1-01               | S    | easy       | todo   |
 | P1-09 | [Themes: Obsidian and Sandstone](P1-09-themes.md)                                                        | P1-02               | M    | medium     | todo   |
