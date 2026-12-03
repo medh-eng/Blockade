@@ -10,6 +10,7 @@ import { App, prepareNavigation } from "./app/App";
 import { LocalMatch } from "./app/match/LocalMatch";
 import { useAppStore } from "./app/store";
 import { audio, bindAudio } from "./audio";
+import { bindBoardHaptics, haptics } from "./haptics";
 import { SoundBoard } from "./audio/SoundBoard";
 import { SCENARIOS } from "./scenarios/index";
 
@@ -20,8 +21,13 @@ const selected = SCENARIOS.find(({ name }) => name === requested);
 
 bindAudio({ scenario: requested !== null });
 audio.configure(useAppStore.getState().settings);
+if (requested === null) bindBoardHaptics();
+haptics.setEnabled(useAppStore.getState().settings.hapticsOn);
 useAppStore.subscribe((state, previous) => {
-  if (state.settings !== previous.settings) audio.configure(state.settings);
+  if (state.settings !== previous.settings) {
+    audio.configure(state.settings);
+    haptics.setEnabled(state.settings.hapticsOn);
+  }
 });
 
 if (requested === "sound-board") {
