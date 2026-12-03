@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { legalMoves, RULE_SETS, WALL_TYPES } from "@obelisk/engine";
 import type { Action, Game, Side } from "@obelisk/engine";
+import { playMatchHaptic } from "../../haptics";
 import { audio } from "../../audio";
 import { REFUSALS, RULE_NAMES, SIDE_NAMES, WALL_NAMES } from "./LocalMatch";
 import type { MatchSource } from "./MatchSource";
@@ -132,7 +133,10 @@ export function MatchScreen({
     if (scenario) return;
     return source.subscribe(() => {
       const { cue, effects } = source.state();
-      if (cue) audio.play(cue);
+      if (cue) {
+        audio.play(cue);
+        playMatchHaptic(cue);
+      }
       for (const effect of effects ?? []) audio.play(effect);
     });
   }, [scenario, source]);

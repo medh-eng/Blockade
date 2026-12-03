@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 import { preview } from "vite";
 import { verifyWallPlacement } from "./wall-drag.mjs";
 import { verifySoundBoard } from "./sound-board.mjs";
+import { verifyHaptics } from "./haptics.mjs";
 import { SCENARIOS } from "../packages/client/src/scenarios/index.ts";
 
 const output = new URL("../artifacts/shots/", import.meta.url);
@@ -79,6 +80,7 @@ try {
     }
     await verifyWallPlacement(browser, address, phone, output);
     await verifySoundBoard(browser, address, phone, output);
+    await verifyHaptics(browser, address, phone, output);
     for (const viewport of openingSizes) {
       await takeShot(browser, address, "opening", viewport);
     }

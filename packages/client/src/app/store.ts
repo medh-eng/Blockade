@@ -11,6 +11,7 @@ type AppState = {
   ruleSet: RuleSet["id"];
   settings: {
     soundOn: boolean;
+    hapticsOn: boolean;
     sfxVolume: number;
     uiVolume: number;
     musicVolume: number;
@@ -20,6 +21,7 @@ type AppState = {
   selectRules: (ruleSet: RuleSet["id"]) => void;
   startDuel: () => void;
   toggleSound: () => void;
+  toggleHaptics: () => void;
   setAudioVolume: (bus: "sfxVolume" | "uiVolume" | "musicVolume", volume: number) => void;
   toggleConfirmPlacement: () => void;
 };
@@ -29,7 +31,14 @@ export const useAppStore = create<AppState>((set, get) => ({
   match: null,
   scenarioMode: false,
   ruleSet: "classic",
-  settings: { soundOn: true, sfxVolume: 1, uiVolume: 1, musicVolume: 1, confirmPlacement: false },
+  settings: {
+    soundOn: true,
+    hapticsOn: true,
+    sfxVolume: 1,
+    uiVolume: 1,
+    musicVolume: 1,
+    confirmPlacement: false,
+  },
   changeScreen: (screen) => set({ screen }),
   selectRules: (ruleSet) => set({ ruleSet }),
   startDuel: () => set({ match: new LocalMatch({ ruleSet: get().ruleSet }), scenarioMode: false }),
@@ -37,5 +46,6 @@ export const useAppStore = create<AppState>((set, get) => ({
     set(({ settings }) => ({ settings: { ...settings, confirmPlacement: !settings.confirmPlacement } })),
   setAudioVolume: (bus, volume) =>
     set(({ settings }) => ({ settings: { ...settings, [bus]: Math.max(0, Math.min(1, volume)) } })),
+  toggleHaptics: () => set(({ settings }) => ({ settings: { ...settings, hapticsOn: !settings.hapticsOn } })),
   toggleSound: () => set(({ settings }) => ({ settings: { ...settings, soundOn: !settings.soundOn } })),
 }));

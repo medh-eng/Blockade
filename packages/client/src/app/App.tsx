@@ -99,6 +99,8 @@ function Home() {
 function Settings() {
   const sound = useAppStore((state) => state.settings.soundOn);
   const toggleSound = useAppStore((state) => state.toggleSound);
+  const hapticsOn = useAppStore((state) => state.settings.hapticsOn);
+  const toggleHaptics = useAppStore((state) => state.toggleHaptics);
   return (
     <main className="launcher" data-screen="settings">
       <Brand />
@@ -112,6 +114,15 @@ function Settings() {
           onClick={toggleSound}
         >
           Sound {sound ? "on" : "off"}
+        </button>
+        <button
+          className="shell-button"
+          type="button"
+          role="switch"
+          aria-checked={hapticsOn}
+          onClick={toggleHaptics}
+        >
+          Haptics {hapticsOn ? "on" : "off"}
         </button>
         <button className="shell-button" type="button" onClick={goHome}>
           Home
