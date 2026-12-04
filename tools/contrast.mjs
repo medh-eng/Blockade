@@ -46,6 +46,7 @@ const literal =
   /#[\da-f]{3,8}\b|\b0x[\da-f]{6,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\s*\(|(?:[:(,]\s*|["'])(?:black|white|transparent|red|green|blue|gold)(?=\s*[;),}"'])/i;
 const client = new URL("../packages/client/", import.meta.url);
 const sources = (await readdir(new URL("src/", client), { recursive: true }))
+  .map((path) => path.replaceAll("\\", "/"))
   .filter((path) => !path.startsWith("theme/") && /\.(?:css|tsx?|html)$/.test(path))
   .map((path) => `src/${path}`);
 for (const file of ["index.html", ...sources]) {
