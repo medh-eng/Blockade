@@ -45,3 +45,10 @@ The prototype already uses plain CSS with custom properties. Theme tokens map na
 ### D-009 · Supersedes parts of the original blueprint (2026-12-02)
 
 From the December 1 blueprint, these are **dropped or deferred**: Colyseus, Supabase, MCTS bots, four launch themes, 4-player and Collapse modes before launch, 9:16 video export before launch, Royale before launch, the Android home-screen widget before launch, and free-text chat. **Kept:** everything in VISION.md.
+
+### D-010 · Publisher, account type, and "Publishing Day" (2026-12-04)
+
+- The game is published by **Medhaneeka Healthcare Private Limited** under the developer name **Medhaneeka Games**, on a Play Console **organization** account (the D-U-N-S number is in process). Organization accounts are not subject to the 12-tester / 14-day closed-test rule, so the roadmap no longer waits on a closed test.
+- Every human step (accounts, keys, store forms) happens in one sitting at the end, **Publishing Day**, listed in order in `docs/HUMAN_TASKS.md`.
+- Consequence for agents: **no task may block on a key, account or human decision.** Build the feature so it is off, hidden or honestly "coming soon" while its config is missing, and switches on automatically once the secret or variable exists (the pattern already used by `server.yml`). Add the exact human step to the Publishing Day list.
+- Defaults the agents use until Pon changes them: app ID `com.medhaneeka.obelisk`, name "Obelisk", developer name "Medhaneeka Games", prices ₹399 lifetime / ₹99 monthly.

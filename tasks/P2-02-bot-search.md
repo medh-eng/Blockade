@@ -1,6 +1,6 @@
 # P2-02 · Bot search (iterative alpha-beta) in a Web Worker
 
-**Phase:** 2 · Single-player loop + closed test · **Size:** L · **Difficulty:** hard · **Depends on:** P2-01
+**Phase:** 2 · Single-player loop · **Size:** L · **Difficulty:** hard · **Depends on:** P2-01
 
 ## Why
 

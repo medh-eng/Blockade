@@ -1,6 +1,6 @@
 # P2-08 · Race Graph review and replay scrubber
 
-**Phase:** 2 · Single-player loop + closed test · **Size:** M · **Difficulty:** medium · **Depends on:** P0-05, P1-01
+**Phase:** 2 · Single-player loop · **Size:** M · **Difficulty:** medium · **Depends on:** P0-05, P1-01
 
 ## Why
 

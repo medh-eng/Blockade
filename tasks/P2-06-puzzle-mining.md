@@ -1,6 +1,6 @@
 # P2-06 · Puzzle mining tool and 200 verified puzzles
 
-**Phase:** 2 · Single-player loop + closed test · **Size:** M · **Difficulty:** hard · **Depends on:** P2-02, P2-05
+**Phase:** 2 · Single-player loop · **Size:** M · **Difficulty:** hard · **Depends on:** P2-02, P2-05
 
 ## Why
 

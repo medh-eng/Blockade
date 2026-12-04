@@ -17,6 +17,7 @@ One calm, explicit gate before going public.
 1. `docs/LAUNCH_CHECKLIST.md`: technical items (targetSdk 36 or whatever Play requires on that date; re-check the official page), signed AAB, version codes, crash-free rate, Sentry quiet, server health, config min version, backups (D1 export), store listing complete, Data Safety, content rating, privacy URL live, account deletion works, prices set, staged rollout plan, rollback plan.
 2. Verify each item yourself where you can and mark it. List the items only Pon can verify.
 3. Tag `v1.0.0-rc1` → release workflow → AAB ready for production upload.
+4. Make sure the Publishing Day list in `docs/HUMAN_TASKS.md` is complete, in order, and has a time estimate for each step. It is Pon's single script for the day the agents finish.
 
 ## Acceptance (all must be true)
 

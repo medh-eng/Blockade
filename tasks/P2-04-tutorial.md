@@ -1,6 +1,6 @@
 # P2-04 · First-run tutorial (90 seconds or less)
 
-**Phase:** 2 · Single-player loop + closed test · **Size:** M · **Difficulty:** medium · **Depends on:** P1-04, P2-03
+**Phase:** 2 · Single-player loop · **Size:** M · **Difficulty:** medium · **Depends on:** P1-04, P2-03
 
 ## Why
 

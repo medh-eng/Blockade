@@ -1,6 +1,6 @@
 # P2-01 · Fast engine for search, with a fuzz cross-check
 
-**Phase:** 2 · Single-player loop + closed test · **Size:** L · **Difficulty:** hard · **Depends on:** P0-05
+**Phase:** 2 · Single-player loop · **Size:** L · **Difficulty:** hard · **Depends on:** P0-05
 
 ## Why
 

@@ -14,7 +14,7 @@ The APK must feel like a real app: the right name and icon, no white flash, a ba
 
 ## Build
 
-1. App id: **ask Pon** if HUMAN_TASKS doesn't list a decision yet. Use the placeholder `com.medhaneeka.obelisk` only after he confirms. Display name "Obelisk".
+1. App id `com.medhaneeka.obelisk` and display name "Obelisk" (DECISIONS D-010). Both live in one place (`capacitor.config.ts` + the Gradle `applicationId`), so they can still be changed before the first Play upload.
 2. Icon and splash: design the icon in code as an SVG (§6) at `packages/client/assets/icon.svg`. Generate all densities with `@capacitor/assets` (dev dependency). Splash = Obsidian background + logo, with no white flash (theme the Android window background).
 3. `@capacitor/status-bar` and edge-to-edge with safe areas (Capacitor 8: use CSS `env(safe-area-inset-*)`). The status bar colour follows the theme.
 4. `@capacitor/app`: the Android back button navigates screens; on the match screen it asks "Leave match?"; on home it exits.

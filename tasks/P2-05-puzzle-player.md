@@ -1,6 +1,6 @@
 # P2-05 · Puzzle format and puzzle player
 
-**Phase:** 2 · Single-player loop + closed test · **Size:** M · **Difficulty:** medium · **Depends on:** P0-05, P1-02
+**Phase:** 2 · Single-player loop · **Size:** M · **Difficulty:** medium · **Depends on:** P0-05, P1-02
 
 ## Why
 
