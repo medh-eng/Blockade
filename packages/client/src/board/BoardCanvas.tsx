@@ -4,7 +4,7 @@ import { BOARD_SIZE, cellName, sameCell, wallRefusal } from "@obelisk/engine";
 import type { Cell, WallAnchor } from "@obelisk/engine";
 import { BoardView } from "./BoardView";
 import type { BoardState } from "./BoardView";
-import { hitBoard } from "./geometry";
+import { hitBoard, orientPoint } from "./geometry";
 
 const ARROW: Record<string, readonly [number, number]> = {
   ArrowUp: [-1, 0],
@@ -51,13 +51,14 @@ export function BoardCanvas(props: Props) {
     view.current?.update(props, props.pendingWall ?? target ?? keyboard);
   }, [props, target, keyboard]);
 
+  useLayoutEffect(() => {
+    setKeyboard(null);
+  }, [props.flipped, props.game.turn]);
+
   function hit(event: PointerEvent<HTMLDivElement>): Cell | null {
-    return hitBoard(
-      event.currentTarget.getBoundingClientRect(),
-      event.clientX,
-      event.clientY,
-      props.selected !== null,
-    );
+    const box = event.currentTarget.getBoundingClientRect();
+    const { x, y } = orientPoint(box, event.clientX, event.clientY, props.flipped);
+    return hitBoard(box, x, y, props.selected !== null);
   }
 
   function confirm(at: Cell) {
@@ -66,15 +67,16 @@ export function BoardCanvas(props: Props) {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (status !== "ready") return;
+    if (status !== "ready" || props.game.result) return;
     const start = keyboard ?? props.game.players[props.game.turn].at;
     const maximum = BOARD_SIZE - (props.selected ? 2 : 1);
     const clamp = (index: number) => Math.max(0, Math.min(maximum, index));
     if (event.key in ARROW) {
       event.preventDefault();
       const [dr, dc] = ARROW[event.key];
+      const direction = props.flipped ? -1 : 1;
       setTarget(null);
-      setKeyboard({ row: clamp(start.row + dr), col: clamp(start.col + dc) });
+      setKeyboard({ row: clamp(start.row + dr * direction), col: clamp(start.col + dc * direction) });
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       confirm({ row: clamp(start.row), col: clamp(start.col) });
@@ -89,6 +91,7 @@ export function BoardCanvas(props: Props) {
     <div
       className="board-viewport"
       data-ready={status === "ready"}
+      data-flipped={props.flipped}
       ref={mount}
       tabIndex={0}
       role="group"
@@ -107,7 +110,7 @@ export function BoardCanvas(props: Props) {
       }}
       onBlur={() => setKeyboard(null)}
       onPointerDown={(event) => {
-        if (!event.isPrimary || event.button !== 0 || status !== "ready") return;
+        if (!event.isPrimary || event.button !== 0 || status !== "ready" || props.game.result) return;
         const at = hit(event);
         if (!at) return;
         pointer.current = event.pointerId;

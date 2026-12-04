@@ -5,6 +5,10 @@ import { playCue } from "../../audio";
 import { REFUSALS, RULE_NAMES, SIDE_NAMES, WALL_NAMES } from "./LocalMatch";
 import type { MatchSource } from "./MatchSource";
 import { useAppStore } from "../store";
+import { ClockDisplay } from "./ClockDisplay";
+import type { ClockState } from "./clock";
+import { ResultCard } from "./ResultCard";
+import { useMatchClock } from "./useMatchClock";
 import { useWallPlacement } from "./useWallPlacement";
 
 const Board = lazy(() =>
@@ -12,7 +16,7 @@ const Board = lazy(() =>
 );
 type Sheet = "menu" | "rules" | "resign";
 
-function PlayerBar({ side, game }: { side: Side; game: Game }) {
+function PlayerBar({ side, game, clock }: { side: Side; game: Game; clock?: ClockState }) {
   const stock = game.players[side].stock;
   const count = WALL_TYPES.reduce((sum, kind) => sum + stock[kind], 0);
   const total = WALL_TYPES.reduce((sum, kind) => sum + RULE_SETS[game.ruleSet].stock[kind], 0);
@@ -33,6 +37,7 @@ function PlayerBar({ side, game }: { side: Side; game: Game }) {
           <span key={index} data-stock={index < count} />
         ))}
       </div>
+      {clock && <ClockDisplay side={side} clock={clock} />}
       <strong className="duel-stock" aria-hidden="true">
         {count}
       </strong>
@@ -129,10 +134,16 @@ export function MatchScreen({
   scenario: boolean;
   onHome: () => void;
 }) {
-  const { game, feedback } = useSyncExternalStore(source.subscribe, source.state, source.state);
+  const { game, feedback, clock, flipBoard, elapsedMs } = useSyncExternalStore(
+    source.subscribe,
+    source.state,
+    source.state,
+  );
+  useMatchClock(source, Boolean(clock && !game.result));
+  const flipped = Boolean(flipBoard && game.turn === 1);
   const confirmPlacement = useAppStore((state) => state.settings.confirmPlacement);
   const toggleConfirmPlacement = useAppStore((state) => state.toggleConfirmPlacement);
-  const placement = useWallPlacement(game, confirmPlacement, (wall, kind) =>
+  const placement = useWallPlacement(game, confirmPlacement, flipped, (wall, kind) =>
     submit({ type: "wall", wall, kind }),
   );
   const { selected, axis } = placement;
@@ -140,19 +151,7 @@ export function MatchScreen({
   const { result, ruleSet, turn } = game;
   const kinds = WALL_TYPES.filter((kind) => RULE_SETS[ruleSet].stock[kind] > 0);
   const stock = game.players[turn].stock;
-  const status = result
-    ? result.winner === null
-      ? "Draw"
-      : `${SIDE_NAMES[result.winner]} wins`
-    : `${SIDE_NAMES[turn]} to move`;
-  const explanation =
-    result?.reason === "repetition"
-      ? "The same position occurred three times."
-      : result?.reason === "resign"
-        ? "The other player resigned."
-        : result?.reason === "goal"
-          ? "Reached the opposite edge."
-          : "";
+  const status = `${SIDE_NAMES[turn]} to move`;
 
   function submit(action: Action) {
     if (result || sheet) return;
@@ -163,6 +162,7 @@ export function MatchScreen({
 
   function rematch() {
     placement.clear();
+    setSheet(null);
     source.rematch();
   }
 
@@ -174,6 +174,7 @@ export function MatchScreen({
     <main
       className="duel"
       data-screen="match"
+      data-flipped={flipped}
       data-motion={scenario ? "off" : undefined}
       aria-label={`${RULE_NAMES[ruleSet]} duel`}
     >
@@ -182,11 +183,13 @@ export function MatchScreen({
         <h1>{RULE_NAMES[ruleSet]} duel</h1>
         <span className="quiet">Pass &amp; Play</span>
       </header>
-      <PlayerBar side={1} game={game} />
-      <div className={`duel-status side-${turn}`} role="status" aria-atomic="true">
-        <strong>{status}</strong>
-        {!result && feedback && <span className="quiet">{feedback}</span>}
-      </div>
+      <PlayerBar side={1} game={game} clock={clock} />
+      {!result && (
+        <div className={`duel-status side-${turn}`} role="status" aria-atomic="true">
+          <strong>{status}</strong>
+          {feedback && <span className="quiet">{feedback}</span>}
+        </div>
+      )}
       <div className="duel-board" ref={placement.board}>
         <Suspense
           fallback={
@@ -197,6 +200,7 @@ export function MatchScreen({
         >
           <Board
             game={game}
+            flipped={flipped}
             steps={legalMoves(game)}
             selected={selected}
             axis={axis}
@@ -212,7 +216,7 @@ export function MatchScreen({
             {REFUSALS[placement.refusal]}
           </p>
         )}
-        {placement.placement?.explicit && (
+        {!result && placement.placement?.explicit && (
           <div className="placement-confirm">
             <button
               className="shell-button"
@@ -233,7 +237,7 @@ export function MatchScreen({
           </div>
         )}
         <span className="placement-ghost invalid" aria-hidden="true" ref={placement.returning} />
-        {placement.ghost && (
+        {!result && placement.ghost && (
           <span
             className={`placement-ghost side-${turn} ${placement.ghost.legal ? "snapped" : "invalid"}`}
             aria-hidden="true"
@@ -248,14 +252,15 @@ export function MatchScreen({
           />
         )}
       </div>
-      <PlayerBar side={0} game={game} />
+      <PlayerBar side={0} game={game} clock={clock} />
       {result ? (
-        <section className="duel-tray duel-result" aria-label="Match result">
-          <p>{explanation}</p>
-          <button type="button" className="shell-button shell-primary" onClick={rematch}>
-            Rematch
-          </button>
-        </section>
+        <ResultCard
+          game={game}
+          result={result}
+          elapsedMs={elapsedMs ?? 0}
+          onRematch={rematch}
+          onHome={onHome}
+        />
       ) : (
         <section className={`duel-tray side-${turn}`} aria-label="Wall tray">
           {kinds.map((kind) => (
@@ -277,31 +282,33 @@ export function MatchScreen({
           ))}
         </section>
       )}
-      <nav className="duel-actions" aria-label="Match controls">
-        <button
-          className="shell-button"
-          type="button"
-          disabled={!selected || Boolean(result)}
-          onClick={placement.rotate}
-        >
-          Rotate{selected ? ` · ${axis === "horizontal" ? "H" : "V"}` : ""}
-        </button>
-        <button className="shell-button" type="button" onClick={() => setSheet("menu")}>
-          Menu
-        </button>
-        <button
-          className="shell-button"
-          type="button"
-          disabled={Boolean(result)}
-          onClick={() => setSheet("resign")}
-        >
-          Resign
-        </button>
-      </nav>
+      {!result && (
+        <nav className="duel-actions" aria-label="Match controls">
+          <button
+            className="shell-button"
+            type="button"
+            disabled={!selected || Boolean(result)}
+            onClick={placement.rotate}
+          >
+            Rotate{selected ? ` · ${axis === "horizontal" ? "H" : "V"}` : ""}
+          </button>
+          <button className="shell-button" type="button" onClick={() => setSheet("menu")}>
+            Menu
+          </button>
+          <button
+            className="shell-button"
+            type="button"
+            disabled={Boolean(result)}
+            onClick={() => setSheet("resign")}
+          >
+            Resign
+          </button>
+        </nav>
+      )}
       <span className="sr-only" id="board-help">
         {boardHelp}
       </span>
-      {sheet && (
+      {sheet && !result && (
         <DuelSheet
           sheet={sheet}
           game={game}
