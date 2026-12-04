@@ -2,7 +2,9 @@ import { BOARD_SIZE, sameCell, wallRefusal } from "@obelisk/engine";
 import type { Axis, Cell, Game, Side, Wall, WallAnchor, WallType } from "@obelisk/engine";
 import { Application, Graphics, Text } from "pixi.js";
 import type { Ticker } from "pixi.js";
-import { boardMetrics, obsidian } from "../theme/tokens";
+import { boardMetrics } from "../theme/tokens";
+import { obsidian } from "../theme/palettes";
+import type { BoardPalette } from "../theme/palettes";
 import { center, EDGE, groove, PITCH, position, SIZE } from "./geometry";
 import { createLayers } from "./layers";
 import { motion, Tweens } from "./motion";
@@ -16,6 +18,7 @@ export type BoardState = {
   selected: WallType | null;
   axis: Axis;
   pendingWall?: WallAnchor;
+  palette: BoardPalette;
 };
 
 const sides = [0, 1] as const;
@@ -45,6 +48,7 @@ export class BoardView {
   private target: Cell | null = null;
   private game?: Game;
   private overlayKey = "";
+  private palette = obsidian.board;
 
   constructor(private readonly mount: HTMLDivElement) {}
 
@@ -75,7 +79,9 @@ export class BoardView {
       return;
     }
 
+    this.palette = this.state?.palette ?? this.palette;
     this.drawTerrain();
+    layers.terrain.cacheAsTexture({ resolution: boardMetrics.textureResolution, antialias: true });
     app.canvas.setAttribute("aria-hidden", "true");
     this.mount.appendChild(app.canvas);
     this.started = true;
@@ -120,26 +126,24 @@ export class BoardView {
   };
 
   private drawTerrain() {
-    const { slab, cells, goalTint, terrain } = this.layers;
+    const { slab, cells, goalTint } = this.layers;
     const base = new Graphics();
-    base.roundRect(0, 0, SIZE, SIZE, boardMetrics.slabRadius).fill(obsidian.slab);
+    base.roundRect(0, 0, SIZE, SIZE, boardMetrics.slabRadius).fill(this.palette.slab);
     const span = PITCH * BOARD_SIZE;
     base
       .roundRect(EDGE - 1, EDGE - 1, span + 2, span + 2, boardMetrics.grooveRadius)
-      .fill(obsidian.groove)
-      .stroke({ color: obsidian.grooveEdge, width: 1 });
+      .fill(this.palette.groove)
+      .stroke({ color: this.palette.grooveEdge, width: 1 });
     slab.addChild(base);
     const faces = new Graphics();
     const goals = new Graphics();
     cells.addChild(faces);
     goalTint.addChild(goals);
     for (let row = 0; row < BOARD_SIZE; row++) {
-      for (let col = 0; col < BOARD_SIZE; col++) drawCell(faces, goals, row, col);
+      for (let col = 0; col < BOARD_SIZE; col++) drawCell(faces, goals, row, col, this.palette);
       slab.addChild(this.label(String.fromCharCode(65 + row), center(row), EDGE / 2));
       slab.addChild(this.label(String(BOARD_SIZE - row), EDGE / 2, center(row)));
     }
-    // The terrain is built and cached once. Only changed pieces and indicators reconcile below.
-    terrain.cacheAsTexture({ resolution: boardMetrics.textureResolution, antialias: true });
   }
 
   private label(text: string, x: number, y: number) {
@@ -149,7 +153,7 @@ export class BoardView {
         fontFamily: "monospace",
         fontSize: boardMetrics.labelSize,
         fontWeight: "600",
-        fill: obsidian.label,
+        fill: this.palette.label,
       },
       resolution: boardMetrics.textureResolution,
     });
@@ -161,10 +165,23 @@ export class BoardView {
   private reconcile() {
     const state = this.state;
     if (!state) return;
-    if (state.game !== this.game) {
+    const recolor = state.palette !== this.palette;
+    if (recolor) {
+      const { slab, cells, goalTint, terrain } = this.layers;
+      this.palette = state.palette;
+      this.overlayKey = "";
+      for (const dot of this.dots.values()) dot.destroy();
+      this.dots.clear();
+      for (const layer of [slab, cells, goalTint]) {
+        for (const child of layer.removeChildren()) child.destroy();
+      }
+      this.drawTerrain();
+      terrain.updateCacheTexture();
+    }
+    if (state.game !== this.game || recolor) {
       const animate = this.game !== undefined && state.game.turnsPlayed > this.game.turnsPlayed;
-      this.reconcileWalls(state.game, animate);
-      for (const side of sides) this.reconcilePawn(state.game, side, animate);
+      this.reconcileWalls(state.game, animate, recolor);
+      for (const side of sides) this.reconcilePawn(state.game, side, animate, recolor);
       this.game = state.game;
     }
     this.reconcileOverlays(state);
@@ -175,14 +192,15 @@ export class BoardView {
     return milliseconds * (reduced ? motion.reducedFactor : 1);
   }
 
-  private reconcilePawn(game: Game, side: Side, animate: boolean) {
+  private reconcilePawn(game: Game, side: Side, animate: boolean, recolor: boolean) {
     const pawn = this.pawns[side];
     const at = game.players[side].at;
     const before = this.game?.players[side].at;
     const active = (game.result ? game.result.winner : game.turn) === side;
     const previousActive =
       this.game && (this.game.result ? this.game.result.winner : this.game.turn) === side;
-    if (previousActive !== active) drawPawn(pawn, side, active);
+    if (recolor || previousActive !== active) drawPawn(pawn, side, active, this.palette);
+    if (game === this.game) return;
     const x = center(at.col);
     const y = center(at.row);
     if (!animate) {
@@ -199,7 +217,7 @@ export class BoardView {
     }
   }
 
-  private reconcileWalls(game: Game, animate: boolean) {
+  private reconcileWalls(game: Game, animate: boolean, recolor: boolean) {
     const remaining = new Set(this.walls.keys());
     for (const wall of game.walls) {
       const key = wallKey(wall);
@@ -207,15 +225,24 @@ export class BoardView {
       const piece = this.walls.get(key);
       remaining.delete(key);
       if (piece) {
-        if (piece.appearance !== appearance) {
-          drawWall(piece.art, wall.axis, obsidian.sides[wall.owner], 1, wall.kind, wall);
+        if (recolor || piece.appearance !== appearance) {
+          drawWall(
+            piece.art,
+            wall.axis,
+            this.palette,
+            wall.owner,
+            this.palette.sides[wall.owner],
+            1,
+            wall.kind,
+            wall,
+          );
           piece.appearance = appearance;
         }
         continue;
       }
       const art = new Graphics();
       placeWall(art, wall);
-      drawWall(art, wall.axis, obsidian.sides[wall.owner], 1, wall.kind, wall);
+      drawWall(art, wall.axis, this.palette, wall.owner, this.palette.sides[wall.owner], 1, wall.kind, wall);
       this.walls.set(key, { art, appearance });
       this.layers.walls.addChild(art);
       if (animate) {
@@ -240,7 +267,7 @@ export class BoardView {
 
   private reconcileOverlays({ game, steps, selected, axis }: BoardState) {
     const target = this.target;
-    const accent = obsidian.sides[game.turn];
+    const accent = this.palette.sides[game.turn];
     const available = selected ? [] : steps;
     const keys = new Set(available.map(cellKey));
     for (const [key, dot] of this.dots) dot.visible = keys.has(key);
@@ -250,9 +277,9 @@ export class BoardView {
       if (!dot) {
         dot = new Graphics()
           .circle(0, 0, boardMetrics.moveHalo)
-          .fill({ color: obsidian.white, alpha: 0.12 })
+          .fill({ color: this.palette.white, alpha: 0.12 })
           .circle(0, 0, boardMetrics.moveDot)
-          .fill({ color: obsidian.white, alpha: 0.85 });
+          .fill({ color: this.palette.white, alpha: 0.85 });
         dot.position.set(center(step.col), center(step.row));
         this.dots.set(key, dot);
         this.layers.moveDots.addChild(dot);
@@ -271,7 +298,15 @@ export class BoardView {
     this.overlayKey = key;
     if (selected) {
       placeWall(this.ghost, target);
-      drawWall(this.ghost, axis, legal ? accent : obsidian.danger, 0.75, selected);
+      drawWall(
+        this.ghost,
+        axis,
+        this.palette,
+        game.turn,
+        legal ? accent : this.palette.danger,
+        0.75,
+        selected,
+      );
     } else {
       const { cursorInset, cellLip, cellRadius, cursorStroke } = boardMetrics;
       const width = PITCH - 2 * cursorInset;
@@ -284,7 +319,7 @@ export class BoardView {
           width - cellLip,
           cellRadius,
         )
-        .stroke({ color: legal ? accent : obsidian.textQuiet, alpha: 0.72, width: cursorStroke });
+        .stroke({ color: legal ? accent : this.palette.textQuiet, alpha: 0.72, width: cursorStroke });
     }
   }
 }

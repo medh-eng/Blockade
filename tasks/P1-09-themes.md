@@ -20,9 +20,9 @@ A light theme for bright sunlight (common in India) plus a premium dark hero. Th
 
 ## Acceptance (all must be true)
 
-- [ ] Both themes look intentional in every scenario screenshot
-- [ ] No colour literals outside theme files (grep check in the contrast script)
-- [ ] Contrast check passes
+- [x] Both themes look intentional in every scenario screenshot
+- [x] No colour literals outside theme files (grep check in the contrast script)
+- [x] Contrast check passes
 
 ## Pon's phone check
 

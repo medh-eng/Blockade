@@ -3,9 +3,10 @@ import { fileURLToPath } from "node:url";
 import { groovePoint } from "../packages/client/src/board/snap.ts";
 import { boardMetrics } from "../packages/client/src/theme/tokens.ts";
 
-export async function verifyWallPlacement(browser, address, phone, output) {
+export async function verifyWallPlacement(browser, address, phone, output, theme) {
   const url = new URL(address);
   url.searchParams.set("scenario", "opening");
+  url.searchParams.set("theme", theme);
   for (const hasTouch of [false, true]) {
     const { width, height, ...device } = phone;
     const page = await browser.newPage({
@@ -33,7 +34,7 @@ export async function verifyWallPlacement(browser, address, phone, output) {
         await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
         await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [to] });
         await page.locator('[data-drag-ghost="snapped"]').waitFor();
-        await page.screenshot({ path: fileURLToPath(new URL("wall-drag-412x915.png", output)) });
+        await page.screenshot({ path: fileURLToPath(new URL(`${theme}-wall-drag-412x915.png`, output)) });
         await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       } else {
         await page.mouse.move(from.x, from.y);
