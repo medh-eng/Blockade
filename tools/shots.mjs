@@ -2,6 +2,8 @@ import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { preview } from "vite";
+import { verifyThemes } from "./themes.mjs";
+import { themes } from "../packages/client/src/theme/palettes.ts";
 import { verifyWallPlacement } from "./wall-drag.mjs";
 import { SCENARIOS } from "../packages/client/src/scenarios/index.ts";
 
@@ -13,7 +15,7 @@ const openingSizes = [
   { width: 1280, height: 800, deviceScaleFactor: 1, hasTouch: false, isMobile: false },
 ];
 
-async function takeShot(browser, address, scenario, { width, height, ...device }) {
+async function takeShot(browser, address, scenario, theme, { width, height, ...device }) {
   const page = await browser.newPage({ ...device, viewport: { width, height }, reducedMotion: "reduce" });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -24,6 +26,7 @@ async function takeShot(browser, address, scenario, { width, height, ...device }
   try {
     const url = new URL(address);
     url.searchParams.set("scenario", scenario);
+    url.searchParams.set("theme", theme);
     await page.goto(url.href);
     await page.locator('[data-ready="true"]').waitFor();
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -51,7 +54,7 @@ async function takeShot(browser, address, scenario, { width, height, ...device }
       throw new Error(`Scenario "${scenario}" canvas has the wrong resolution at ${width}×${height}.`);
     if (errors.length) throw new Error(`Scenario "${scenario}" reported: ${errors.join("; ")}`);
 
-    const filename = `${scenario}-${width}x${height}.png`;
+    const filename = `${theme}-${scenario}-${width}x${height}.png`;
     await page.screenshot({ path: fileURLToPath(new URL(filename, output)), animations: "disabled" });
     console.log(filename);
   } finally {
@@ -73,13 +76,16 @@ try {
     args: ["--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"],
   });
   try {
-    for (const { name } of SCENARIOS) {
-      await takeShot(browser, address, name, phone);
+    for (const theme of Object.keys(themes)) {
+      for (const { name } of SCENARIOS) {
+        await takeShot(browser, address, name, theme, phone);
+      }
+      await verifyWallPlacement(browser, address, phone, output, theme);
+      for (const viewport of openingSizes) {
+        await takeShot(browser, address, "opening", theme, viewport);
+      }
     }
-    await verifyWallPlacement(browser, address, phone, output);
-    for (const viewport of openingSizes) {
-      await takeShot(browser, address, "opening", viewport);
-    }
+    await verifyThemes(browser, address, phone, output);
   } finally {
     await browser.close();
   }

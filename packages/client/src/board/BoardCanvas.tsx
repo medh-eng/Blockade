@@ -4,6 +4,8 @@ import { BOARD_SIZE, cellName, sameCell, wallRefusal } from "@obelisk/engine";
 import type { Cell, WallAnchor } from "@obelisk/engine";
 import { BoardView } from "./BoardView";
 import type { BoardState } from "./BoardView";
+import { themes } from "../theme/palettes";
+import { useTheme } from "../theme/preference";
 import { hitBoard } from "./geometry";
 
 const ARROW: Record<string, readonly [number, number]> = {
@@ -13,7 +15,7 @@ const ARROW: Record<string, readonly [number, number]> = {
   ArrowRight: [0, 1],
 };
 
-type Props = BoardState & {
+type Props = Omit<BoardState, "palette"> & {
   onMove: (to: Cell) => void;
   onWall: (where: WallAnchor) => void;
   onRotate: () => void;
@@ -21,6 +23,7 @@ type Props = BoardState & {
 };
 
 export function BoardCanvas(props: Props) {
+  const palette = useTheme((state) => themes[state.themeId].board);
   const mount = useRef<HTMLDivElement>(null);
   const view = useRef<BoardView | null>(null);
   const pointer = useRef<number | null>(null);
@@ -48,8 +51,8 @@ export function BoardCanvas(props: Props) {
   }, []);
 
   useLayoutEffect(() => {
-    view.current?.update(props, props.pendingWall ?? target ?? keyboard);
-  }, [props, target, keyboard]);
+    view.current?.update({ ...props, palette }, props.pendingWall ?? target ?? keyboard);
+  }, [props, palette, target, keyboard]);
 
   function hit(event: PointerEvent<HTMLDivElement>): Cell | null {
     return hitBoard(

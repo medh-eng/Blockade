@@ -13,7 +13,7 @@
     "dev": "npm run dev -w @obelisk/client",
     "build": "npm run build -w @obelisk/client",
     "typecheck": "tsc --noEmit && npm run typecheck -w @obelisk/server",
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"packages/*/src/**/*.test.ts\"",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning tools/contrast.mjs && node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"packages/*/src/**/*.test.ts\"",
     "check": "npm run typecheck && npm test && npm run test -w @obelisk/server && npm run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
