@@ -47,4 +47,6 @@
   --focus: 2px;
   --display-size: clamp(2.8rem, 13vw, 5.2rem);
   --small: 0.72rem;
+  --clock-low-period: 1s;
+  --clock-critical-period: 500ms;
 }

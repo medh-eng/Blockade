@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { preview } from "vite";
 import { verifyWallPlacement } from "./wall-drag.mjs";
+import { verifyClocks } from "./clocks.mjs";
 import { SCENARIOS } from "../packages/client/src/scenarios/index.ts";
 
 const output = new URL("../artifacts/shots/", import.meta.url);
@@ -77,6 +78,8 @@ try {
       await takeShot(browser, address, name, phone);
     }
     await verifyWallPlacement(browser, address, phone, output);
+    await verifyClocks(browser, address, phone, output);
+    await takeShot(browser, address, "victory", openingSizes[0]);
     for (const viewport of openingSizes) {
       await takeShot(browser, address, "opening", viewport);
     }

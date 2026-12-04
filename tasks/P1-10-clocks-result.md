@@ -21,10 +21,10 @@ Clocks create the tension of competitive play, and the result card plus a one-ta
 
 ## Acceptance (all must be true)
 
-- [ ] Clock unit tests (increment, timeout, pause on result)
-- [ ] A timeout ends the game with the correct winner
-- [ ] Rematch swaps who goes first
-- [ ] Records persist across reloads
+- [x] Clock unit tests (increment, timeout, pause on result)
+- [x] A timeout ends the game with the correct winner
+- [x] Rematch swaps who goes first
+- [x] Records persist across reloads
 
 ## Pon's phone check
 
