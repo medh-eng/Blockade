@@ -186,7 +186,9 @@ export function useWallPlacement(
           refuse(reason ?? "bounds");
           const element = returning.current;
           if (!element) return;
-          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const reduced =
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+            board.current?.closest('[data-motion="off"]');
           const translate = (x: number, y: number) =>
             `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${axis === "horizontal" ? 0 : 90}deg)`;
           element.style.width = `${art.length}px`;

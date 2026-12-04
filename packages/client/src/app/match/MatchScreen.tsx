@@ -45,6 +45,7 @@ function DuelSheet({
   game,
   close,
   showRules,
+  onSettings,
   onHome,
   onResign,
   confirmPlacement,
@@ -54,6 +55,7 @@ function DuelSheet({
   game: Game;
   close: () => void;
   showRules: () => void;
+  onSettings: () => void;
   onHome: () => void;
   onResign: () => void;
   confirmPlacement: boolean;
@@ -81,6 +83,9 @@ function DuelSheet({
             <input type="checkbox" checked={confirmPlacement} onChange={toggleConfirmPlacement} />
             Confirm dragged walls
           </label>
+          <button className="shell-button" type="button" onClick={onSettings}>
+            Settings
+          </button>
           <button className="shell-button" type="button" onClick={showRules}>
             How to play
           </button>
@@ -120,18 +125,20 @@ function DuelSheet({
 
 export function MatchScreen({
   source,
-  sound,
   scenario,
   onHome,
+  onSettings,
 }: {
   source: MatchSource;
-  sound: boolean;
   scenario: boolean;
   onHome: () => void;
+  onSettings: () => void;
 }) {
   const { game, feedback } = useSyncExternalStore(source.subscribe, source.state, source.state);
-  const confirmPlacement = useAppStore((state) => state.settings.confirmPlacement);
-  const toggleConfirmPlacement = useAppStore((state) => state.toggleConfirmPlacement);
+  const { confirmPlacement, moveDots, leftHandedTray, reducedMotion } = useAppStore(
+    (state) => state.settings,
+  );
+  const setSetting = useAppStore((state) => state.setSetting);
   const placement = useWallPlacement(game, confirmPlacement, (wall, kind) =>
     submit({ type: "wall", wall, kind }),
   );
@@ -158,7 +165,7 @@ export function MatchScreen({
     if (result || sheet) return;
     if (source.submit(action)) placement.clear();
     const cue = source.state().cue;
-    if (sound && !scenario && cue) playCue(cue);
+    if (!scenario && cue) playCue(cue);
   }
 
   function rematch() {
@@ -168,13 +175,14 @@ export function MatchScreen({
 
   const boardHelp = selected
     ? `Tap a groove twice to place a ${axis} wall. Keyboard arrows to aim, Enter twice to place, R to rotate, Escape to cancel.`
-    : "Tap a marked cell to move. Keyboard arrows to aim and Enter to move.";
+    : `${moveDots ? "Tap a marked cell" : "Tap a legal destination"} to move. Keyboard arrows to aim and Enter to move.`;
 
   return (
     <main
       className="duel"
       data-screen="match"
-      data-motion={scenario ? "off" : undefined}
+      data-motion={scenario || reducedMotion ? "off" : undefined}
+      data-left-handed={leftHandedTray}
       aria-label={`${RULE_NAMES[ruleSet]} duel`}
     >
       <header className="duel-heading">
@@ -198,6 +206,7 @@ export function MatchScreen({
           <Board
             game={game}
             steps={legalMoves(game)}
+            moveDots={moveDots}
             selected={selected}
             axis={axis}
             onMove={(to) => submit({ type: "move", to })}
@@ -257,7 +266,7 @@ export function MatchScreen({
           </button>
         </section>
       ) : (
-        <section className={`duel-tray side-${turn}`} aria-label="Wall tray">
+        <section className={`duel-tray duel-wall-tray side-${turn}`} aria-label="Wall tray">
           {kinds.map((kind) => (
             <button
               className="shell-button tray-button"
@@ -307,9 +316,10 @@ export function MatchScreen({
           game={game}
           close={() => setSheet(null)}
           showRules={() => setSheet("rules")}
+          onSettings={onSettings}
           onHome={onHome}
           confirmPlacement={confirmPlacement}
-          toggleConfirmPlacement={toggleConfirmPlacement}
+          toggleConfirmPlacement={() => setSetting("confirmPlacement", !confirmPlacement)}
           onResign={() => {
             placement.clear();
             source.resign();

@@ -16,6 +16,7 @@ export type BoardState = {
   selected: WallType | null;
   axis: Axis;
   pendingWall?: WallAnchor;
+  moveDots: boolean;
 };
 
 const sides = [0, 1] as const;
@@ -238,11 +239,12 @@ export class BoardView {
     }
   }
 
-  private reconcileOverlays({ game, steps, selected, axis }: BoardState) {
+  private reconcileOverlays({ game, steps, selected, axis, moveDots }: BoardState) {
     const target = this.target;
     const accent = obsidian.sides[game.turn];
     const available = selected ? [] : steps;
     const keys = new Set(available.map(cellKey));
+    this.layers.moveDots.visible = moveDots;
     for (const [key, dot] of this.dots) dot.visible = keys.has(key);
     for (const step of available) {
       const key = cellKey(step);

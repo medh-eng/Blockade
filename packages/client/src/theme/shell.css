@@ -47,4 +47,6 @@
   --focus: 2px;
   --display-size: clamp(2.8rem, 13vw, 5.2rem);
   --small: 0.72rem;
+  --left-tray-width: 320px;
+  --left-stone-width: 168px;
 }

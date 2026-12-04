@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { App as NativeApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { RULE_NAMES } from "./match/LocalMatch";
+import { SettingsScreen } from "./SettingsScreen";
 import { MatchScreen } from "./match/MatchScreen";
 import { useAppStore } from "./store";
 import type { Screen } from "./store";
@@ -22,7 +23,7 @@ export function prepareNavigation(scenario: boolean) {
 }
 
 function enter(screen: Exclude<Screen, "home">) {
-  if (useAppStore.getState().screen === "home") {
+  if (useAppStore.getState().screen !== screen) {
     window.history.pushState({ [marker]: screen }, "", homeUrl());
   }
   useAppStore.getState().changeScreen(screen);
@@ -96,36 +97,10 @@ function Home() {
   );
 }
 
-function Settings() {
-  const sound = useAppStore((state) => state.settings.sound);
-  const toggleSound = useAppStore((state) => state.toggleSound);
-  return (
-    <main className="launcher" data-screen="settings">
-      <Brand />
-      <section className="launcher-panel" aria-labelledby="settings-title">
-        <h1 id="settings-title">Settings</h1>
-        <button
-          className="shell-button"
-          type="button"
-          role="switch"
-          aria-checked={sound}
-          onClick={toggleSound}
-        >
-          Sound {sound ? "on" : "off"}
-        </button>
-        <button className="shell-button" type="button" onClick={goHome}>
-          Home
-        </button>
-      </section>
-    </main>
-  );
-}
-
 export function App() {
   const screen = useAppStore((state) => state.screen);
   const match = useAppStore((state) => state.match);
   const scenarioMode = useAppStore((state) => state.scenarioMode);
-  const sound = useAppStore((state) => state.settings.sound);
 
   useEffect(() => {
     const restore = (event: PopStateEvent) => {
@@ -141,8 +116,15 @@ export function App() {
     };
   }, []);
 
-  if (screen === "settings") return <Settings />;
+  if (screen === "settings") return <SettingsScreen onBack={goHome} />;
   if (screen === "match" && match)
-    return <MatchScreen source={match} sound={sound} scenario={scenarioMode} onHome={goHome} />;
+    return (
+      <MatchScreen
+        source={match}
+        scenario={scenarioMode}
+        onHome={goHome}
+        onSettings={() => enter("settings")}
+      />
+    );
   return <Home />;
 }

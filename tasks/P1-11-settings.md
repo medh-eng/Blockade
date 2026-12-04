@@ -18,10 +18,16 @@ One place for every toggle that the other tasks add.
 
 ## Acceptance (all must be true)
 
-- [ ] Settings persist across reloads and app restarts
-- [ ] All toggles wired to their systems (where the system exists)
-- [ ] Screen is usable at 360 px wide with 44 px targets
+- [x] Settings persist across reloads and app restarts
+- [x] All toggles wired to their systems (where the system exists)
+- [x] Screen is usable at 360 px wide with 44 px targets
 
 ## Pon's phone check
 
 Change a few settings, close the app fully, reopen it. They should stick.
+
+## Integration
+
+The app saves its versioned settings through Capacitor Preferences on Android and through localStorage on the web. It reads the older sound and volume field names and the standalone theme preference. Settings opens from Home or the match menu.
+
+The Settings screen enables sound effects, effects volume, move dots, wall confirmation, the left-handed tray, and reduced motion. Theme selection, Path Sight, board flipping, haptics, music, interface volume, and Battery Saver become available when their gameplay systems are integrated.
