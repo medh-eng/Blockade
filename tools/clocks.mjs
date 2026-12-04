@@ -24,7 +24,7 @@ export async function verifyClocks(browser, address, phone, output) {
     await screenshot("pass-and-play-setup");
     await setup.getByRole("button", { name: "Play duel" }).tap();
     const board = page.getByRole("group", { name: "Arsenal game board" });
-    await board.locator("canvas").waitFor();
+    await page.locator('[data-ready="true"]').waitFor();
     const ember = page.getByRole("timer", { name: "Ember clock" });
     const tide = page.getByRole("timer", { name: "Tide clock" });
     const secondsShown = async (clock) => {
@@ -102,15 +102,15 @@ export async function verifyClocks(browser, address, phone, output) {
       actionToText({ type: "move", to: { row: 7, col: 4 } }),
       actionToText({ type: "wall", kind: "stone", wall: anchor }),
     ]);
-    await result.getByRole("button", { name: "Rematch" }).tap();
+    await result.getByRole("button", { name: "Rematch" }).click();
     await page.getByText("Tide to move", { exact: true }).waitFor();
     assert.equal(await board.getAttribute("data-flipped"), "true");
     assert.equal(await ember.textContent(), "1:00");
 
-    await page.getByRole("button", { name: "Resign", exact: true }).tap();
-    await page.getByRole("button", { name: "Confirm resignation" }).tap();
+    await page.getByRole("button", { name: "Resign", exact: true }).click();
+    await page.getByRole("button", { name: "Confirm resignation" }).click();
     await result.getByText("Ember wins", { exact: true }).waitFor();
-    await result.getByRole("button", { name: "Home" }).tap();
+    await result.getByRole("button", { name: "Home" }).click();
     await page.getByRole("button", { name: "Start duel" }).waitFor();
     await page.reload();
     const afterReload = await records();
