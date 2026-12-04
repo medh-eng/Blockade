@@ -56,7 +56,7 @@ When two PRs touch the same file, merge one, then ask the other agent to rebase.
 | P1-08 | [Haptics](P1-08-haptics.md)                                                                              | P1-01               | S    | easy       | todo   |
 | P1-09 | [Themes: Obsidian and Sandstone](P1-09-themes.md)                                                        | P1-02               | M    | medium     | todo   |
 | P1-10 | [Clocks, Pass & Play polish, resign, result card, rematch](P1-10-clocks-result.md)                       | P1-01               | M    | medium     | todo   |
-| P1-11 | [Settings screen and storage](P1-11-settings.md)                                                         | P1-01               | S    | easy       | todo   |
+| P1-11 | [Settings screen and storage](P1-11-settings.md)                                                         | P1-01               | S    | easy       | review |
 | P1-12 | [Android shell polish: app id, icon, splash, back button, keep awake](P1-12-android-shell.md)            | P1-01               | M    | medium     | todo   |
 | P2-01 | [Fast engine for search, with a fuzz cross-check](P2-01-fast-engine.md)                                  | P0-05               | L    | **hard**   | review |
 | P2-02 | [Bot search (iterative alpha-beta) in a Web Worker](P2-02-bot-search.md)                                 | P2-01               | L    | **hard**   | todo   |

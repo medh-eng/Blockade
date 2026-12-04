@@ -12,6 +12,7 @@
     "@capacitor/android": "8.6.3",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "8.6.3",
+    "@capacitor/preferences": "^8.0.1",
     "@fontsource/barlow-condensed": "^5.2.8",
     "@fontsource/space-grotesk": "^5.2.10",
     "@obelisk/engine": "0.1.0",
