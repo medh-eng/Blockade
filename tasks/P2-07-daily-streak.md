@@ -1,6 +1,6 @@
 # P2-07 · Daily puzzle, streak and weekly freeze
 
-**Phase:** 2 · Single-player loop + closed test · **Size:** S · **Difficulty:** easy · **Depends on:** P2-05
+**Phase:** 2 · Single-player loop · **Size:** S · **Difficulty:** easy · **Depends on:** P2-05
 
 ## Why
 

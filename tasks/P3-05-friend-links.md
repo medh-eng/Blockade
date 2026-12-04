@@ -19,6 +19,7 @@ The cheapest growth engine: a WhatsApp link that opens straight into a game, eve
 4. "Play with a Code": type a code to join.
 5. Rematch: both press it → a new room, colours swapped. The existing room tells the other player "Rematch requested".
 6. Links expire after 24 h or after one game is played.
+7. The link origin is config (`PUBLIC_WEB_ORIGIN`). Until the custom domain exists (Publishing Day), it uses the deployed web build's URL, so nothing waits on the domain.
 
 ## Acceptance (all must be true)
 

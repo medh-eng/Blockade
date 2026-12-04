@@ -11,13 +11,15 @@ You are building **OBELISK**, a wall-and-race strategy duel for Android and the 
 
 ## 2. Workflow for every task
 
-1. Check `tasks/README.md`. Your task's dependencies must be `done`. If they aren't, stop and say so.
+1. Check `tasks/README.md`. Your task's dependencies must be `done`. (The Status column is updated automatically by the "Update task board" workflow; if it looks stale, a task counts as done when `main` contains a merge of its `task/<ID>-…` branch.) If a dependency isn't done, stop and say so.
 2. Create the branch `task/<ID>-<short-name>` (e.g. `task/P1-03-wall-drag`).
 3. Implement **only** what the task asks. Put anything extra you notice in the PR under "Follow-ups"; don't build it.
 4. Run the checks (§4) until they are green. Add or extend tests as the task requires.
 5. For UI work, take phone screenshots (`npm run shots` once P0-03 exists), look at them yourself, and attach them to the PR, or describe exactly how to view them.
-6. In the same PR, update the task's row in `tasks/README.md` to `review`, and tick the boxes in the task file.
-7. Open one PR per task. Title it `<ID>: <task title>`, and fill in `.github/pull_request_template.md`.
+6. Tick the boxes in your task file. **Do not edit `tasks/README.md`**: its Status column is updated automatically, and edits to that shared table from parallel PRs cause merge conflicts.
+7. Just before opening the PR, merge the latest `main` into your branch and re-run the checks, so the PR starts conflict-free.
+8. Open one PR per task. Title it `<ID>: <task title>`, and fill in `.github/pull_request_template.md`.
+9. If Pon asks you to fix conflicts on an existing PR: merge `main` into the branch, resolve every conflict keeping **both** features working (never drop the other task's code), re-run `npm run check` and `npm run shots`, and push.
 
 ## 3. Hard rules
 
@@ -61,9 +63,17 @@ If your sandbox has no internet access, don't add steps that need downloads at t
 - [ ] UI changes have 412×915 phone screenshots in the PR (light and dark theme if themes exist).
 - [ ] No console errors or warnings in dev.
 - [ ] Docs are updated where behaviour or values changed.
-- [ ] `tasks/README.md` status is updated.
 - [ ] The PR description has a **"How Pon tests this on his phone"** section in plain English (which link or APK, what to tap, what he should see).
 
-## 6. When you are stuck
+## 6. Keys, accounts and human decisions: never wait for them
 
-If a task conflicts with RULES.md, VISION.md or DECISIONS.md, or needs a human decision (naming, prices, accounts, secrets), stop. Write the question in the PR or as a comment in the task file, and do as much as you can that does not depend on the answer.
+Pon does all account, key and store work in one sitting at the end ("Publishing Day", DECISIONS D-010). So:
+
+- If a feature needs a secret, account, domain or key (Cloudflare, signing keystore, Google OAuth, Sentry, RevenueCat…), build it so that **without the config it is safely off** (hidden, a silent no-op, or an honest "coming soon") and **turns on by itself** once the secret or variable exists. `.github/workflows/server.yml` is the model to copy. Test both states (mock the service in tests).
+- Add the exact human step (where to click, which secret or variable name, how long it takes) to the **Publishing Day** table in `docs/HUMAN_TASKS.md`, in the right order.
+- For naming, IDs and prices, use the defaults in `docs/HUMAN_TASKS.md` and keep each one in a single config place so it is easy to change.
+- Phone checks that need the live server: if the server is not deployed yet, verify with `wrangler dev` and the automated two-client tests, and say in the PR that the real-phone check moves to Publishing Day.
+
+## 7. When you are stuck
+
+If a task conflicts with RULES.md, VISION.md or DECISIONS.md, write the question in the PR or as a comment in the task file, and do as much as you can that does not depend on the answer. Don't stop for anything §6 covers.

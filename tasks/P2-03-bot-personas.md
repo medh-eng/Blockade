@@ -1,6 +1,6 @@
 # P2-03 · Bot personas and the ladder screen
 
-**Phase:** 2 · Single-player loop + closed test · **Size:** M · **Difficulty:** medium · **Depends on:** P2-02, P1-01
+**Phase:** 2 · Single-player loop · **Size:** M · **Difficulty:** medium · **Depends on:** P2-02, P1-01
 
 ## Why
 

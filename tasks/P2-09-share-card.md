@@ -1,6 +1,6 @@
 # P2-09 · Share card image
 
-**Phase:** 2 · Single-player loop + closed test · **Size:** S · **Difficulty:** medium · **Depends on:** P2-08
+**Phase:** 2 · Single-player loop · **Size:** S · **Difficulty:** medium · **Depends on:** P2-08
 
 ## Why
 

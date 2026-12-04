@@ -1,6 +1,6 @@
 # P2-10 · Home screen and local profile and stats
 
-**Phase:** 2 · Single-player loop + closed test · **Size:** M · **Difficulty:** medium · **Depends on:** P2-03, P2-07
+**Phase:** 2 · Single-player loop · **Size:** M · **Difficulty:** medium · **Depends on:** P2-03, P2-07
 
 ## Why
 

@@ -19,10 +19,11 @@ Sustainable revenue without hurting reviews (DECISIONS D-006).
 4. Gates: deep review beyond 1 per day (P4-02), the puzzle archive beyond the daily puzzle + 20 free, and a supporter badge. **Never gate ranked or core play.**
 5. The server knows about Plus via a RevenueCat webhook → `players.plus` (for the badge on leaderboards).
 6. On web, show the paywall as "available in the Android app" for now.
+7. **Works before Publishing Day:** with no RevenueCat key (`REVENUECAT_ANDROID_KEY`), Plus entry points show "Plus is coming soon" (honest), and the gates fall back to the free limits. Products can only be created in Play Console after a build with billing is uploaded to a test track, so add that ordering and the RevenueCat setup steps to the Publishing Day list.
 
 ## Acceptance (all must be true)
 
-- [ ] Purchase, restore and cancel tested with Play license testers (document the steps)
+- [ ] Entitlement logic unit-tested with a mocked SDK; the real purchase, restore and cancel test is written as a Publishing Day step for license testers
 - [ ] Paywall copy reviewed against D-006 and literally true
 - [ ] Free players can still play everything core
 

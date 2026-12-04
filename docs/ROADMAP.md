@@ -3,7 +3,9 @@
 **Goal:** a polished public launch on Google Play by **late March – April 2027**, with the same build live on the web.
 **How:** about 48 PR-sized tasks run by coding agents (Claude Sonnet/Opus in Claude Code, or OpenAI Codex). Pon reviews each PR on his phone. The status of every task lives in [`tasks/README.md`](../tasks/README.md).
 
-Why the plan is shorter than the original 34 weeks: agents write code quickly. The real limits are (a) Pon's time to playtest and approve, and (b) Google's account and testing gates. The plan therefore does the offline game first (no server risk), starts the Play Store paperwork early, and leaves everything that doesn't affect week-one retention until after launch.
+Why the plan is shorter than the original 34 weeks: agents write code quickly. The real limits are (a) Pon's time to playtest and approve, and (b) Google's account verification and app review. The plan therefore does the offline game first (no server risk), puts every account and store step into one **Publishing Day** at the end (DECISIONS D-010), and leaves everything that doesn't affect week-one retention until after launch.
+
+**Progress (Dec 4, 2026):** all of Phase 0, P1-01 → P1-03, P2-01 and P3-01 are merged, and six Phase 1 PRs are in review. That is about four weeks ahead of the dates below, which are now worst-case. The publisher is Medhaneeka Healthcare Private Limited (Medhaneeka Games) on an organization account, so no 14-day closed test is needed. The earliest launch depends on the D-U-N-S number, Play account verification and Google's review of the app.
 
 ---
 
@@ -43,7 +45,7 @@ The single most important phase. A 15-second screen recording should look and so
 
 **Exit gate (Pon's playtest):** five people each play a Pass & Play match on Pon's phone without being taught. Nobody drops a wall by accident or misses a legal move, and at least three ask for a rematch.
 
-## Phase 2 · Single-player loop + closed test — Jan 5 → Jan 25
+## Phase 2 · Single-player loop — Jan 5 → Jan 25
 
 Everything a player needs to come back tomorrow, with no server yet.
 
@@ -61,7 +63,7 @@ Everything a player needs to come back tomorrow, with no server yet.
 | P2-10 | Home screen + local profile & stats               | P2-03, P2-07 |
 | P2-11 | Signed release AAB workflow                       | P1-12        |
 
-**Exit gate:** a signed AAB is uploaded to a Play **closed testing** track (if the account is personal, this starts the 14-day / 12-tester clock; see HUMAN_TASKS). Testers can play bots, puzzles and Pass & Play fully offline.
+**Exit gate:** the release workflow builds an installable APK and an AAB (signed automatically once the keystore secrets exist on Publishing Day). Pon and his playtesters can play bots, puzzles and Pass & Play fully offline from the APK.
 
 ## Phase 3 · Online — Jan 26 → Feb 22
 
@@ -78,7 +80,7 @@ Everything a player needs to come back tomorrow, with no server yet.
 | P3-09 | Google sign-in to save progress (link guest)                       | P3-03               |
 | P3-10 | Emotes, report/block, rate limits, Sentry                          | P3-04               |
 
-**Exit gate:** two phones on different mobile networks play 20 ranked games. A Wi-Fi to 5G switch mid-match resumes within 3 s. No result is ever settled twice. Ratings update correctly.
+**Exit gate:** the automated two-client simulations (with random disconnects) pass: no result is ever settled twice, ratings update correctly, and reconnects resume within 3 s. Real-phone online testing happens as soon as Cloudflare is set up (Publishing Day step 1, or earlier if Pon chooses).
 
 ## Phase 4 · Launch — Feb 23 → Mar 22
 
@@ -94,7 +96,13 @@ Everything a player needs to come back tomorrow, with no server yet.
 | P4-08 | i18n infrastructure + Hindi                          | P2-10        |
 | P4-09 | Release candidate checklist & go/no-go               | all          |
 
-**Exit gate:** a production release is approved on Google Play, the public web app is live on the custom domain, and the crash-free session rate is ≥ 99.5% during closed testing.
+**Exit gate (agents):** every task merged, `docs/HUMAN_TASKS.md` Publishing Day list complete, and the release-candidate tag builds.
+
+## Publishing Day · Pon (about one working day)
+
+Follow the ordered list in `docs/HUMAN_TASKS.md`: Cloudflare → domain → keystore → Play Console app + internal test → Google sign-in → Sentry → Plus products + RevenueCat → final QA on 3 phones → listing → content forms → production release (20% staged).
+
+**Launch gate:** Google approves the app, the public web app is live on the custom domain, and internal testing on Pon's phones shows no crashes.
 
 ## Phase 5 · After launch (backlog, ordered by expected impact)
 
