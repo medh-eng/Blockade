@@ -23,9 +23,9 @@ Sound must be a system, not scattered beeps: volume buses, file overrides for Pi
 
 ## Acceptance (all must be true)
 
-- [ ] Every cue in the §3 table plays (a debug 'sound board' scenario lists and plays them)
-- [ ] Dropping a file named `wallDrop.mp3` into public/audio/sfx replaces the synth (test: mock fetch)
-- [ ] No AudioContext warnings before the first gesture
+- [x] Every cue in the §3 table plays (a debug 'sound board' scenario lists and plays them)
+- [x] Dropping a file named `wallDrop.mp3` into public/audio/sfx replaces the synth (test: mock fetch)
+- [x] No AudioContext warnings before the first gesture
 - [ ] Sound stops when the app goes to the background on Android
 
 ## Pon's phone check

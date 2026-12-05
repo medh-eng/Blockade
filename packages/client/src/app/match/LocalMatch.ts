@@ -92,15 +92,26 @@ export class LocalMatch implements MatchSource {
     if (this.timeControl === "untimed") return;
     return new ChessClock(timeControls[this.timeControl], (loser, deadline) => {
       const game = this.current.game;
-      this.finish({ ...game, result: { winner: otherSide(loser), reason: "timeout" } }, "", null, deadline);
+      this.finish(
+        { ...game, result: { winner: otherSide(loser), reason: "timeout" } },
+        "",
+        "defeat",
+        deadline,
+      );
     });
   }
 
-  private snapshot(game: Game, feedback: string, cue: MatchCue | null): MatchState {
+  private snapshot(
+    game: Game,
+    feedback: string,
+    cue: MatchCue | null,
+    effects?: MatchState["effects"],
+  ): MatchState {
     return {
       game,
       feedback,
       cue,
+      effects,
       clock: this.timer?.state(),
       flipBoard: this.flipBoard,
       elapsedMs: this.elapsedMs,
@@ -132,7 +143,13 @@ export class LocalMatch implements MatchSource {
     if (!this.current.game.result) this.timer?.tick(this.now());
   }
 
-  private finish(game: Game, feedback: string, cue: MatchCue | null, now: number) {
+  private finish(
+    game: Game,
+    feedback: string,
+    cue: MatchCue | null,
+    now: number,
+    effects?: MatchState["effects"],
+  ) {
     const result = game.result;
     if (!result || this.current.game.result) return;
     this.stopElapsed(now);
@@ -146,7 +163,7 @@ export class LocalMatch implements MatchSource {
         result,
       }),
     );
-    this.publish(this.snapshot(game, feedback, cue));
+    this.publish(this.snapshot(game, feedback, cue, effects));
   }
 
   submit(action: Action): boolean {
@@ -177,20 +194,28 @@ export class LocalMatch implements MatchSource {
     ]
       .filter(Boolean)
       .join(" ");
+    const from = game.players[game.turn].at;
+    const jumped =
+      action.type === "move" && Math.abs(from.row - action.to.row) + Math.abs(from.col - action.to.col) > 1;
+    const effects: NonNullable<MatchState["effects"]>[number][] = [];
+    if (result.gatesLocked) effects.push("gateLock");
+    if (result.expired) effects.push("phantomExpire");
     const cue: MatchCue | null =
       next.result?.reason === "goal"
         ? "victory"
         : detour >= 4
           ? "detour"
           : action.type === "wall"
-            ? "wall"
+            ? "wallDrop"
             : action.type === "move"
-              ? "step"
+              ? jumped
+                ? "jump"
+                : "step"
               : null;
     this.actions.push(...result.actions);
     this.timer?.completeTurn(game.turn, next.result ? null : next.turn, now);
-    if (next.result) this.finish(next, feedback || description, cue, now);
-    else this.publish(this.snapshot(next, feedback || description, cue));
+    if (next.result) this.finish(next, feedback || description, cue, now, effects);
+    else this.publish(this.snapshot(next, feedback || description, cue, effects));
     return true;
   }
 
@@ -199,7 +224,7 @@ export class LocalMatch implements MatchSource {
     const now = this.now();
     if (game.result || this.timer?.tick(now)) return;
     const result: GameResult = { winner: otherSide(game.turn), reason: "resign" };
-    this.finish({ ...game, result }, "", null, now);
+    this.finish({ ...game, result }, "", "defeat", now);
   }
 
   rematch() {

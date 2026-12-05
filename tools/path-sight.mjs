@@ -11,7 +11,7 @@ export async function verifyPathSight(browser, address, phone) {
     const delta = page.locator(".route-delta");
     await delta.getByText("+4", { exact: true }).waitFor();
     await delta.getByText("You +1", { exact: true }).waitFor();
-    assert.equal(await delta.getAttribute("data-tone"), "gold");
+    assert.equal(await delta.getAttribute("data-tone"), "key-wall");
     const meter = page.getByRole("group", { name: /^Race to the goal/ });
     const race = await meter.textContent();
     const visible = await canvas.screenshot();

@@ -17,9 +17,9 @@ test("drag preview badge uses the engine's rival and own route differences", () 
   assert.deepEqual(pathDelta(preview), {
     rival: expected.rivalAfter - expected.rivalBefore,
     own: expected.selfAfter - expected.selfBefore,
-    tone: "gold",
+    tone: "key-wall",
   });
-  assert.deepEqual(pathDelta(preview), { rival: 4, own: 1, tone: "gold" });
+  assert.deepEqual(pathDelta(preview), { rival: 4, own: 1, tone: "key-wall" });
   assert.equal(previewSnap(game, { ...draft.wall }, draft.kind).preview, preview);
   assert.notEqual(previewSnap(game, { ...draft.wall, axis: "vertical" }, draft.kind).preview, preview);
   assert.notEqual(previewSnap({ ...game }, draft.wall, draft.kind).preview, preview);

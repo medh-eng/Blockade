@@ -44,6 +44,7 @@ export async function verifySettings(browser, address, phone, output) {
     await toggle("Confirm wall placement").click();
     await toggle("Left-handed tray").click();
     await toggle("Reduce motion").click();
+    await page.getByLabel("Theme", { exact: true }).selectOption("sandstone");
 
     for (const viewportWidth of [360, width]) {
       await page.setViewportSize({ width: viewportWidth, height });
@@ -65,6 +66,7 @@ export async function verifySettings(browser, address, phone, output) {
 
     await back();
     await page.getByRole("button", { name: "Start duel" }).click();
+    await page.getByRole("button", { name: "Play duel" }).click();
     const board = page.locator('[data-ready="true"]');
     await board.waitFor();
     assert.equal(await match.getAttribute("data-motion"), "off");
@@ -86,8 +88,10 @@ export async function verifySettings(browser, address, phone, output) {
       bounds.y + (center(7) * bounds.height) / SIZE,
     );
     await page.getByText("Tide to move", { exact: true }).waitFor();
-    const gain = await page.evaluate(() => window.matchAudio[0].gain.value);
-    assert.ok(Math.abs(gain - 0.23 * 0.99) < 0.001);
+    const [masterGain, effectsGain] = await page.evaluate(() =>
+      [0, 5].map((i) => window.matchAudio[i].gain.value),
+    );
+    assert.ok(Math.abs(masterGain - 0.23) < 0.001 && Math.abs(effectsGain - 0.99) < 0.001);
 
     await page.reload();
     await open();
@@ -97,6 +101,7 @@ export async function verifySettings(browser, address, phone, output) {
     assert.equal(await toggle("Left-handed tray").getAttribute("aria-checked"), "true");
     assert.equal(await toggle("Reduce motion").getAttribute("aria-checked"), "true");
     assert.equal(await volume.getAttribute("aria-valuetext"), "99%");
+    assert.equal(await page.getByLabel("Theme", { exact: true }).inputValue(), "sandstone");
     assert.deepEqual(errors, []);
     console.log(
       "Verified 360px settings, 44px controls, legacy migration, live in-match settings, and reload.",

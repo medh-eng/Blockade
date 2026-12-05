@@ -27,7 +27,13 @@ export class PathThreads {
     return this.flowing;
   }
 
-  update(base: RacePaths | undefined, preview: readonly Cell[] | undefined, side: Side, palette: BoardPalette, reduced: boolean) {
+  update(
+    base: RacePaths | undefined,
+    preview: readonly Cell[] | undefined,
+    side: Side,
+    palette: BoardPalette,
+    reduced: boolean,
+  ) {
     this.layer.visible = Boolean(base);
     const flow = Boolean(base && !reduced && !preview);
     if (this.flowing !== flow && !flow) this.position(0);

@@ -118,6 +118,13 @@ export function App() {
 
   if (screen === "settings") return <SettingsScreen onBack={goHome} />;
   if (screen === "match" && match)
-    return <MatchScreen source={match} scenario={scenarioMode} onHome={goHome} onSettings={() => enter("settings")} />;
+    return (
+      <MatchScreen
+        source={match}
+        scenario={scenarioMode}
+        onHome={goHome}
+        onSettings={() => enter("settings")}
+      />
+    );
   return <Home />;
 }

@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { recordFrom } from "@obelisk/engine";
 import { defaultSettings } from "./settings.ts";
-import { createSettingsStorage, matchRecordsKey, readMatchRecords, saveMatchRecord, settingsKey } from "./storage.ts";
+import {
+  createSettingsStorage,
+  matchRecordsKey,
+  readMatchRecords,
+  saveMatchRecord,
+  settingsKey,
+} from "./storage.ts";
 
 test("reads the legacy key and saves the latest preference across fresh readers", async () => {
   const map = new Map([["obelisk.settings.v1", JSON.stringify({ sound: false })]]);

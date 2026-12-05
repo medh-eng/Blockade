@@ -5,7 +5,8 @@ import { orientPoint } from "../../board/geometry";
 import { groovePoint } from "../../board/snap";
 import { pathDelta, readRace } from "../../board/pathSight";
 import { RaceMeter } from "./RaceMeter";
-import { playCue } from "../../audio";
+import { playMatchHaptic } from "../../haptics";
+import { audio } from "../../audio";
 import { REFUSALS, RULE_NAMES, SIDE_NAMES, WALL_NAMES } from "./LocalMatch";
 import type { MatchSource } from "./MatchSource";
 import { useAppStore } from "../store";
@@ -172,6 +173,17 @@ export function MatchScreen({
     source.state,
   );
   useMatchClock(source, Boolean(clock && !game.result));
+  useEffect(() => {
+    if (scenario) return;
+    return source.subscribe(() => {
+      const { cue, effects } = source.state();
+      if (cue) {
+        audio.play(cue);
+        playMatchHaptic(cue);
+      }
+      for (const effect of effects ?? []) audio.play(effect);
+    });
+  }, [source, scenario]);
   const settings = useAppStore((state) => state.settings);
   const { confirmPlacement, moveDots, leftHandedTray, reducedMotion } = settings;
   const setSetting = useAppStore((state) => state.setSetting);
@@ -209,8 +221,6 @@ export function MatchScreen({
   function submit(action: Action) {
     if (result || sheet) return;
     if (source.submit(action)) placement.clear();
-    const cue = source.state().cue;
-    if (!scenario && cue) playCue(cue);
   }
 
   function rematch() {

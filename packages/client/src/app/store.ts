@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import type { SetupOptions } from "./match/MatchSetup";
 import { LocalMatch } from "./match/LocalMatch";
-import { configureSound } from "../audio";
+import { audio } from "../audio";
+import { haptics } from "../haptics";
 import { setThemePreference, watchSystemTheme } from "../theme/preference";
 import { defaultSettings } from "./settings";
 import type { Settings } from "./settings";
@@ -29,13 +30,14 @@ export const useAppStore = create<AppState>((set) => ({
   setup: { ruleSet: "classic", timeControl: "untimed", flipBoard: false },
   settings: { ...defaultSettings },
   changeScreen: (screen) => set({ screen }),
-  startDuel: (setup) => set(({ settings }) => ({
-    setup,
-    settings: { ...settings, flipBoard: setup.flipBoard },
-    match: new LocalMatch({ ...setup, onRecord: saveMatchRecord }),
-    scenarioMode: false,
-    scenarioDraft: undefined,
-  })),
+  startDuel: (setup) =>
+    set(({ settings }) => ({
+      setup,
+      settings: { ...settings, flipBoard: setup.flipBoard },
+      match: new LocalMatch({ ...setup, onRecord: saveMatchRecord }),
+      scenarioMode: false,
+      scenarioDraft: undefined,
+    })),
   setSetting: (key, value) =>
     set(({ settings }) => (settings[key] === value ? {} : { settings: { ...settings, [key]: value } })),
 }));
@@ -44,12 +46,15 @@ export async function initializeSettings() {
   const storage = createSettingsStorage();
   const settings = await storage.load();
   useAppStore.setState({ settings });
-  configureSound(settings.soundOn, settings.sfxVolume);
+  audio.configure(settings);
+  haptics.setEnabled(settings.hapticsOn);
   setThemePreference(settings.theme, true);
   watchSystemTheme(() => useAppStore.getState().settings.theme);
   useAppStore.subscribe((state, previous) => {
     if (state.settings === previous.settings) return;
-    configureSound(state.settings.soundOn, state.settings.sfxVolume);
+    audio.configure(state.settings);
+    if (state.settings.hapticsOn !== previous.settings.hapticsOn)
+      haptics.setEnabled(state.settings.hapticsOn);
     if (state.settings.theme !== previous.settings.theme) setThemePreference(state.settings.theme);
     void storage.save(state.settings);
   });

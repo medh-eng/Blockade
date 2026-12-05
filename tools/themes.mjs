@@ -15,12 +15,13 @@ export async function verifyThemes(browser, address, phone, output) {
 
   try {
     await page.goto(address);
-    assert.equal(await root.getAttribute("data-theme"), "sandstone");
+    await page.locator('html[data-theme="sandstone"]').waitFor();
     await page.emulateMedia({ colorScheme: "dark" });
     await page.reload();
-    assert.equal(await root.getAttribute("data-theme"), "obsidian");
+    await page.locator('html[data-theme="obsidian"]').waitFor();
 
     await page.getByRole("button", { name: "Start duel" }).click();
+    await page.getByRole("button", { name: "Play duel" }).click();
     await page.locator('[data-ready="true"]').waitFor();
     const original = await canvas.elementHandle();
     assert.ok(original);
@@ -42,7 +43,7 @@ export async function verifyThemes(browser, address, phone, output) {
 
     await page.emulateMedia({ colorScheme: "light" });
     await page.reload();
-    assert.equal(await root.getAttribute("data-theme"), "obsidian");
+    await page.locator('html[data-theme="obsidian"]').waitFor();
 
     const client = await page.context().newCDPSession(page);
     const url = new URL(address);

@@ -92,19 +92,24 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           label="Interface volume"
           value={settings.uiVolume}
           onChange={(value) => setSetting("uiVolume", value)}
-          disabled
         />
-        <Toggle label="Haptics" checked={settings.hapticsOn} onChange={toggle("hapticsOn")} disabled />
+        <Toggle label="Haptics" checked={settings.hapticsOn} onChange={toggle("hapticsOn")} />
       </section>
 
       <section className="launcher-panel settings-section" aria-labelledby="board-heading">
         <h2 id="board-heading">Board</h2>
         <label className="setting-select">
-          <span>Theme</span>
-          <select className="shell-button" value={settings.theme} onChange={(event) => {
-            const theme = event.target.value;
-            if (theme === "system" || theme === "obsidian" || theme === "sandstone") setSetting("theme", theme);
-          }}>
+          <span id="theme-label">Theme</span>
+          <select
+            aria-labelledby="theme-label"
+            className="shell-button"
+            value={settings.theme}
+            onChange={(event) => {
+              const theme = event.target.value;
+              if (theme === "system" || theme === "obsidian" || theme === "sandstone")
+                setSetting("theme", theme);
+            }}
+          >
             <option value="system">System</option>
             <option value="obsidian">Obsidian</option>
             <option value="sandstone">Sandstone</option>

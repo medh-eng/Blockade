@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 export async function verifyAndroidShell(browser, address, phone, output) {
   const { width, height, ...device } = phone;
-  const page = await browser.newPage({ ...device, viewport: { width, height } });
+  const page = await browser.newPage({ ...device, viewport: { width, height }, colorScheme: "dark" });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -16,6 +16,8 @@ export async function verifyAndroidShell(browser, address, phone, output) {
       const callbacks = new Map();
       const methods = {
         App: { addListener: "callback", removeListener: "promise", exitApp: "promise" },
+        Preferences: { get: "promise", set: "promise" },
+        Haptics: { notification: "promise", impact: "promise" },
         KeepAwake: { keepAwake: "promise", allowSleep: "promise" },
         StatusBar: { setStyle: "promise", setBackgroundColor: "promise" },
         SystemBars: { setStyle: "promise" },
@@ -23,7 +25,10 @@ export async function verifyAndroidShell(browser, address, phone, output) {
       window.androidBridge = {};
       window.nativeShell = {
         calls,
-        back: () => callbacks.forEach((callback) => callback({ canGoBack: true })),
+        back: () =>
+          callbacks.forEach(({ eventName, callback }) => {
+            if (eventName === "backButton") callback({ canGoBack: true });
+          }),
       };
       window.Capacitor = {
         PluginHeaders: Object.entries(methods).map(([name, entries]) => ({
@@ -33,12 +38,13 @@ export async function verifyAndroidShell(browser, address, phone, output) {
         nativeCallback(plugin, method, options, callback) {
           calls.push([plugin, method, options]);
           const id = String(calls.length);
-          callbacks.set(id, callback);
+          callbacks.set(id, { eventName: options.eventName, callback });
           return id;
         },
         async nativePromise(plugin, method, options) {
           calls.push([plugin, method, options]);
           if (method === "removeListener") callbacks.delete(options.callbackId);
+          if (plugin === "Preferences" && method === "get") return { value: null };
         },
       };
       document.addEventListener("DOMContentLoaded", () => {
@@ -47,6 +53,7 @@ export async function verifyAndroidShell(browser, address, phone, output) {
       });
     });
 
+    await page.route("**/audio/sfx/*", (route) => route.fulfill({ status: 204 }));
     const back = () => page.evaluate(() => window.nativeShell.back());
     const call = (plugin, method) =>
       page.waitForFunction(
@@ -63,6 +70,7 @@ export async function verifyAndroidShell(browser, address, phone, output) {
     await back();
     await call("App", "exitApp");
     await page.getByRole("button", { name: "Start duel" }).click();
+    await page.getByRole("button", { name: "Play duel" }).click();
     await page.locator('[data-ready="true"]').waitFor();
     await call("KeepAwake", "keepAwake");
 
@@ -90,12 +98,9 @@ export async function verifyAndroidShell(browser, address, phone, output) {
       false,
     );
 
-    await page.evaluate(() => {
-      const root = document.documentElement;
-      root.style.colorScheme = "light";
-      root.style.setProperty("--bg", "#efe6d6");
-      root.dataset.theme = "sandstone";
-    });
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("button", { name: "Sandstone" }).click();
+    await back();
     await page.waitForFunction(() =>
       window.nativeShell.calls.some(
         ([p, m, args]) => p === "StatusBar" && m === "setBackgroundColor" && args.color === "#efe6d6",
@@ -141,6 +146,7 @@ export async function verifyWebWakeLock(browser, address, phone) {
     });
     await page.goto(address);
     await page.getByRole("button", { name: "Start duel" }).click();
+    await page.getByRole("button", { name: "Play duel" }).click();
     await page.waitForFunction(() => window.wakeLockRequests.length === 1);
     await page.getByRole("button", { name: "Menu" }).click();
     await page.getByRole("button", { name: "Home" }).click();

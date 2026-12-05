@@ -19,8 +19,8 @@ Choreographed vibration makes walls feel heavy and turns 'your turn' into a feel
 
 ## Acceptance (all must be true)
 
-- [ ] Each §5 row is triggered by its event (unit test with a mocked plugin)
-- [ ] No vibration when the setting is off
+- [x] Each §5 row is triggered by its event (unit test with a mocked plugin)
+- [x] No vibration when the setting is off
 - [ ] Debug APK vibrates on wall placement
 
 ## Pon's phone check

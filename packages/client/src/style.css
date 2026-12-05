@@ -133,7 +133,8 @@ a {
   --space-top: max(var(--gutter), var(--inset-top));
   --space-bottom: max(var(--gutter), var(--inset-bottom));
   --hud-size: calc(
-    var(--heading-row) + 2 * var(--player-row) + var(--status-row) + var(--race-row) + var(--tray-row) + var(--actions-row)
+    var(--heading-row) + 2 * var(--player-row) + var(--status-row) + var(--race-row) + var(--tray-row) +
+      var(--actions-row)
   );
   --board-side: min(
     calc(100dvw - var(--space-left) - var(--space-right)),
@@ -460,6 +461,12 @@ a {
   gap: var(--gap);
 }
 
+.sound-cues {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
 .duel[data-flipped="true"] .duel-player[data-side="0"] {
   grid-area: rival;
 }
@@ -669,11 +676,11 @@ a {
   pointer-events: none;
 }
 
-.route-delta[data-tone="green"] {
+.route-delta[data-tone="detour"] {
   color: var(--detour-green);
 }
 
-.route-delta[data-tone="gold"] {
+.route-delta[data-tone="key-wall"] {
   color: var(--detour-gold);
 }
 

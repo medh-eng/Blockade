@@ -24,9 +24,8 @@ export const useTheme = create<{ themeId: ThemeId }>(() => ({ themeId: activeThe
 export function setThemePreference(preference: ThemePreference, initial = false) {
   const url = new URL(location.href);
   const preview = url.searchParams.get("theme");
-  const themeId = initial && (preview === "obsidian" || preview === "sandstone")
-    ? preview
-    : activeTheme(preference);
+  const themeId =
+    initial && (preview === "obsidian" || preview === "sandstone") ? preview : activeTheme(preference);
   if (!initial && preview !== null) {
     url.searchParams.set("theme", themeId);
     history.replaceState(history.state, "", url);

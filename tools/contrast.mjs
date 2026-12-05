@@ -24,7 +24,7 @@ for (const theme of Object.values(themes)) {
   const backgrounds = ["bg", "halo", "surface", "control"];
   const normalText = ["text", "quiet", "amber-text", "mint-text"];
   const pairs = backgrounds.flatMap((background) => normalText.map((text) => [text, background, 4.5]));
-  pairs.push(["dark-ink", "amber", 4.5]);
+  pairs.push(["dark-ink", "amber", 4.5], ["detour-green", "surface", 4.5], ["detour-gold", "surface", 4.5]);
   for (const background of backgrounds) pairs.push(["highlight", background, 3]);
 
   for (const [text, background, minimum] of pairs) {

@@ -56,7 +56,21 @@ export function BoardCanvas(props: Props) {
       { game, steps, selected, axis, pendingWall, race, previewRoute, dragging, palette, flipped, moveDots },
       pendingWall ?? target ?? keyboard,
     );
-  }, [game, steps, selected, axis, pendingWall, race, previewRoute, dragging, palette, flipped, moveDots, target, keyboard]);
+  }, [
+    game,
+    steps,
+    selected,
+    axis,
+    pendingWall,
+    race,
+    previewRoute,
+    dragging,
+    palette,
+    flipped,
+    moveDots,
+    target,
+    keyboard,
+  ]);
 
   useLayoutEffect(() => {
     setKeyboard(null);

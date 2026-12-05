@@ -68,6 +68,7 @@ export function useWallPlacement(
   }
 
   function refuse(reason: Refusal) {
+    emitBoardEvent({ type: "invalid" });
     setPending(null);
     setRefusal({ reason, game });
   }
@@ -181,6 +182,7 @@ export function useWallPlacement(
           )
             return;
           drag.moved = true;
+          emitBoardEvent({ type: "wallPick" });
           setSelected(kind);
           setPending(null);
           setRefusal(null);

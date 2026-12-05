@@ -13,5 +13,5 @@ export function pathDelta(preview: WallPreview) {
   if (!preview.legal) return null;
   const rival = preview.rivalAfter - preview.rivalBefore;
   const own = preview.selfAfter - preview.selfBefore;
-  return { rival, own, tone: rival >= 4 ? "gold" : rival >= 2 ? "green" : "neutral" };
+  return { rival, own, tone: rival >= 4 ? "key-wall" : rival >= 2 ? "detour" : "neutral" };
 }
