@@ -19,6 +19,7 @@ export type BoardState = {
   axis: Axis;
   pendingWall?: WallAnchor;
   palette: BoardPalette;
+  flipped: boolean;
 };
 
 const sides = [0, 1] as const;
@@ -71,6 +72,7 @@ export class BoardView {
 
     const { app, layers } = this;
     app.stage.addChild(layers.root);
+    layers.root.pivot.set(SIZE / 2);
     layers.pawns.addChild(...this.pawns);
     layers.grooveHighlights.addChild(this.cursor);
     layers.dragGhost.addChild(this.ghost);
@@ -117,6 +119,7 @@ export class BoardView {
       Math.min(window.devicePixelRatio || 1, boardMetrics.maxResolution),
     );
     this.layers.root.scale.set(width / SIZE, height / SIZE);
+    this.layers.root.position.set(width / 2, height / 2);
     this.app.render();
   };
 
@@ -126,7 +129,7 @@ export class BoardView {
   };
 
   private drawTerrain() {
-    const { slab, cells, goalTint } = this.layers;
+    const { slab, cells, goalTint, coordinates } = this.layers;
     const base = new Graphics();
     base.roundRect(0, 0, SIZE, SIZE, boardMetrics.slabRadius).fill(this.palette.slab);
     const span = PITCH * BOARD_SIZE;
@@ -141,8 +144,8 @@ export class BoardView {
     goalTint.addChild(goals);
     for (let row = 0; row < BOARD_SIZE; row++) {
       for (let col = 0; col < BOARD_SIZE; col++) drawCell(faces, goals, row, col, this.palette);
-      slab.addChild(this.label(String.fromCharCode(65 + row), center(row), EDGE / 2));
-      slab.addChild(this.label(String(BOARD_SIZE - row), EDGE / 2, center(row)));
+      coordinates.addChild(this.label(String.fromCharCode(65 + row), center(row), EDGE / 2));
+      coordinates.addChild(this.label(String(BOARD_SIZE - row), EDGE / 2, center(row)));
     }
   }
 
@@ -167,12 +170,12 @@ export class BoardView {
     if (!state) return;
     const recolor = state.palette !== this.palette;
     if (recolor) {
-      const { slab, cells, goalTint, terrain } = this.layers;
+      const { slab, cells, goalTint, terrain, coordinates } = this.layers;
       this.palette = state.palette;
       this.overlayKey = "";
       for (const dot of this.dots.values()) dot.destroy();
       this.dots.clear();
-      for (const layer of [slab, cells, goalTint]) {
+      for (const layer of [slab, cells, goalTint, coordinates]) {
         for (const child of layer.removeChildren()) child.destroy();
       }
       this.drawTerrain();
@@ -184,6 +187,8 @@ export class BoardView {
       for (const side of sides) this.reconcilePawn(state.game, side, animate, recolor);
       this.game = state.game;
     }
+    this.layers.root.rotation = state.flipped ? Math.PI : 0;
+    for (const label of this.layers.coordinates.children) label.rotation = -this.layers.root.rotation;
     this.reconcileOverlays(state);
   }
 

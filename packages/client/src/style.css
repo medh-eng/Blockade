@@ -105,19 +105,6 @@ a {
   font: 700 var(--display-size)/0.91 var(--display);
   margin-block-end: var(--gap);
 }
-.mode-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
-}
-.mode-options button {
-  text-align: start;
-  padding: var(--gap);
-}
-.mode-options small {
-  display: block;
-  color: var(--quiet);
-}
 .scenario-list {
   margin: 0;
   padding-inline-start: var(--panel-padding);
@@ -330,13 +317,6 @@ a {
 .wall-icon.gate i:first-child {
   display: block;
 }
-.duel-result {
-  align-items: center;
-  justify-content: space-between;
-}
-.duel-result p {
-  color: var(--quiet);
-}
 .duel-actions {
   grid-area: actions;
   display: grid;
@@ -470,4 +450,76 @@ a {
   padding: 0 0 var(--pip-gap);
   color: var(--quiet);
   font-size: var(--small);
+}
+
+.setup-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.duel[data-flipped="true"] .duel-player[data-side="0"] {
+  grid-area: rival;
+}
+
+.duel[data-flipped="true"] .duel-player[data-side="1"] {
+  grid-area: player;
+}
+
+.duel-clock {
+  font: 700 1.3rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.duel-clock[data-warning] {
+  color: var(--danger);
+  animation: clock-pulse var(--clock-low-period) ease-in-out infinite;
+}
+
+.duel-clock[data-warning="critical"] {
+  animation-duration: var(--clock-critical-period);
+}
+
+@keyframes clock-pulse {
+  50% {
+    opacity: 0.65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-clock[data-warning] {
+    animation: none;
+  }
+}
+
+.duel-result {
+  grid-column: tray-start / tray-end;
+  grid-row: tray-start / actions-end;
+  align-self: end;
+  display: grid;
+  gap: var(--gap);
+  padding: var(--gap);
+  border: var(--stroke) solid var(--line);
+  border-radius: var(--board-radius);
+  background: var(--surface);
+}
+
+.result-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pip-gap) var(--gap);
+}
+
+.result-heading span,
+.result-stats {
+  color: var(--quiet);
+  font-size: var(--small);
+}
+
+.result-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
 }

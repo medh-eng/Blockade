@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import type { MouseEvent, PointerEvent } from "react";
 import type { Axis, Game, Refusal, WallAnchor, WallType } from "@obelisk/engine";
 import { emitBoardEvent } from "../../board/events";
-import { SIZE } from "../../board/geometry";
+import { orientPoint, SIZE } from "../../board/geometry";
 import { motion } from "../../board/motion";
 import { groovePoint, nearestGroove, previewSnap, sameGroove } from "../../board/snap";
 import { boardMetrics } from "../../theme/tokens";
@@ -33,6 +33,7 @@ type Ghost = {
 export function useWallPlacement(
   game: Game,
   confirmPlacement: boolean,
+  flipped: boolean,
   place: (wall: WallAnchor, kind: WallType) => void,
 ) {
   const board = useRef<HTMLDivElement>(null);
@@ -103,9 +104,13 @@ export function useWallPlacement(
   function project(pointAt: { clientX: number; clientY: number }, kind: WallType, axis: Axis) {
     const bounds = board.current?.querySelector('[data-ready="true"]')?.getBoundingClientRect();
     const point = { x: pointAt.clientX, y: pointAt.clientY - boardMetrics.dragLift };
-    const wall = bounds ? nearestGroove(bounds, point, axis) : null;
+    const wall = bounds ? nearestGroove(bounds, orientPoint(bounds, point.x, point.y, flipped), axis) : null;
     const { reason } = previewSnap(game, wall, kind);
-    const position = bounds && wall && !reason ? groovePoint(bounds, wall) : point;
+    let position = point;
+    if (bounds && wall && !reason) {
+      const snapped = groovePoint(bounds, wall);
+      position = orientPoint(bounds, snapped.x, snapped.y, flipped);
+    }
     const scale = (bounds?.width ?? SIZE) / SIZE;
     return {
       wall,

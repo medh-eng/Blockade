@@ -7,6 +7,7 @@ export function createLayers() {
   const goalTint = new Container({ label: "goalTint" });
   terrain.addChild(slab, cells, goalTint);
 
+  const coordinates = new Container({ label: "coordinates" });
   const grooveHighlights = new Container({ label: "grooveHighlights" });
   const paths = new Container({ label: "paths" });
   const walls = new Container({ label: "walls" });
@@ -15,6 +16,18 @@ export function createLayers() {
   const fx = new Container({ label: "fx" });
   const dragGhost = new Container({ label: "dragGhost" });
   const root = new Container({ eventMode: "none" });
-  root.addChild(terrain, grooveHighlights, paths, walls, moveDots, pawns, fx, dragGhost);
-  return { root, terrain, slab, cells, goalTint, grooveHighlights, walls, moveDots, pawns, dragGhost };
+  root.addChild(terrain, coordinates, grooveHighlights, paths, walls, moveDots, pawns, fx, dragGhost);
+  return {
+    root,
+    terrain,
+    slab,
+    cells,
+    goalTint,
+    coordinates,
+    grooveHighlights,
+    walls,
+    moveDots,
+    pawns,
+    dragGhost,
+  };
 }

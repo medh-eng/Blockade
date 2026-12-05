@@ -9,6 +9,15 @@ export const position = (index: number) => EDGE + index * PITCH;
 export const center = (index: number) => position(index) + PITCH / 2;
 export const groove = (index: number) => position(index + 1);
 
+export function orientPoint(
+  box: Pick<DOMRect, "left" | "top" | "width" | "height">,
+  x: number,
+  y: number,
+  flipped: boolean,
+) {
+  return flipped ? { x: 2 * box.left + box.width - x, y: 2 * box.top + box.height - y } : { x, y };
+}
+
 export function hitBoard(
   box: Pick<DOMRect, "left" | "top" | "width" | "height">,
   clientX: number,

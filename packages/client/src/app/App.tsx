@@ -1,7 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { App as NativeApp } from "@capacitor/app";
 import { useAndroidBack, useAndroidSystemBars } from "./androidShell";
-import { RULE_NAMES } from "./match/LocalMatch";
+import { MatchSetup } from "./match/MatchSetup";
 import { MatchScreen } from "./match/MatchScreen";
 import { useAppStore } from "./store";
 import { ThemePicker } from "../theme/ThemePicker";
@@ -47,8 +47,8 @@ function Brand() {
 }
 
 function Home() {
-  const ruleSet = useAppStore((state) => state.ruleSet);
-  const selectRules = useAppStore((state) => state.selectRules);
+  const setup = useAppStore((state) => state.setup);
+  const [setupOpen, setSetupOpen] = useState(false);
   const startDuel = useAppStore((state) => state.startDuel);
   const match = useAppStore((state) => state.match);
   const scenarioMode = useAppStore((state) => state.scenarioMode);
@@ -60,28 +60,7 @@ function Home() {
       <section className="launcher-panel" aria-labelledby="launch-title">
         <p className="eyebrow">LOCAL TWO-PLAYER</p>
         <h1 id="launch-title">PASS &amp; PLAY</h1>
-        <div className="mode-options" role="group" aria-label="Duel rules">
-          {(["classic", "arsenal"] as const).map((id) => (
-            <button
-              key={id}
-              type="button"
-              className="shell-button"
-              aria-pressed={ruleSet === id}
-              onClick={() => selectRules(id)}
-            >
-              <strong>{RULE_NAMES[id]}</strong>
-              <small>{id === "classic" ? "Ten Stone walls" : "Stone, Phantom, Phase Gate"}</small>
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="shell-button shell-primary"
-          onClick={() => {
-            startDuel();
-            enter("match");
-          }}
-        >
+        <button type="button" className="shell-button shell-primary" onClick={() => setSetupOpen(true)}>
           Start duel
         </button>
         {canResume && (
@@ -93,6 +72,16 @@ function Home() {
           Settings
         </button>
       </section>
+      {setupOpen && (
+        <MatchSetup
+          options={setup}
+          onClose={() => setSetupOpen(false)}
+          onStart={(options) => {
+            startDuel(options);
+            enter("match");
+          }}
+        />
+      )}
     </main>
   );
 }

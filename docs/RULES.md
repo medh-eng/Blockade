@@ -100,12 +100,14 @@ A **match record** is `{ rulesVersion, ruleSet, first, timeControl?, actions: st
 
 Written as `minutes|increment-seconds`. At launch:
 
-| Name      | Control | Use                        |
-| --------- | ------- | -------------------------- |
-| Sprint    | `1      | 2`                         | casual                                |
-| **Blitz** | **`3    | 2`**                       | **the single ranked queue at launch** |
-| Classic   | `5      | 3`                         | casual, friends                       |
-| Untimed   | —       | bots, Pass & Play, puzzles |
+| Name      | Control    | Use                                        |
+| --------- | ---------- | ------------------------------------------ |
+| Sprint    | `1\|2`     | casual, Pass & Play                        |
+| **Blitz** | **`3\|2`** | single ranked queue at launch, Pass & Play |
+| Classic   | `5\|3`     | casual, friends, Pass & Play               |
+| Untimed   | —          | bots, Pass & Play, puzzles                 |
+
+In Pass & Play, the active clock runs while the duel is visible. An accepted action earns the increment before the next player’s clock starts. A forced pass takes no time and earns no increment. Leaving the duel or backgrounding the app pauses the clock. It resumes when the duel is visible again.
 
 ## 9. Variants planned for later (not in rules v1)
 
