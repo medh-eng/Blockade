@@ -24,6 +24,7 @@ type Props = Omit<BoardState, "palette"> & {
 
 export function BoardCanvas(props: Props) {
   const palette = useTheme((state) => themes[state.themeId].board);
+  const { game, steps, selected, axis, pendingWall, race, previewRoute, dragging, flipped, moveDots } = props;
   const mount = useRef<HTMLDivElement>(null);
   const view = useRef<BoardView | null>(null);
   const pointer = useRef<number | null>(null);
@@ -51,8 +52,11 @@ export function BoardCanvas(props: Props) {
   }, []);
 
   useLayoutEffect(() => {
-    view.current?.update({ ...props, palette }, props.pendingWall ?? target ?? keyboard);
-  }, [props, palette, target, keyboard]);
+    view.current?.update(
+      { game, steps, selected, axis, pendingWall, race, previewRoute, dragging, palette, flipped, moveDots },
+      pendingWall ?? target ?? keyboard,
+    );
+  }, [game, steps, selected, axis, pendingWall, race, previewRoute, dragging, palette, flipped, moveDots, target, keyboard]);
 
   useLayoutEffect(() => {
     setKeyboard(null);

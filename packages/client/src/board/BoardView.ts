@@ -1,11 +1,14 @@
-import { BOARD_SIZE, sameCell, wallRefusal } from "@obelisk/engine";
+import { BOARD_SIZE, openRouteLength, otherSide, sameCell, wallRefusal } from "@obelisk/engine";
 import type { Axis, Cell, Game, Side, Wall, WallAnchor, WallType } from "@obelisk/engine";
 import { Application, Graphics, Text } from "pixi.js";
 import type { Ticker } from "pixi.js";
-import { boardMetrics } from "../theme/tokens";
+import { boardMetrics, pathArt } from "../theme/tokens";
 import { obsidian } from "../theme/palettes";
 import type { BoardPalette } from "../theme/palettes";
 import { center, EDGE, groove, PITCH, position, SIZE } from "./geometry";
+import { emitBoardEvent } from "./events";
+import type { RacePaths } from "./pathSight";
+import { PathThreads } from "./objects/PathThreads";
 import { createLayers } from "./layers";
 import { motion, Tweens } from "./motion";
 import { drawCell } from "./objects/Cell";
@@ -21,6 +24,9 @@ export type BoardState = {
   palette: BoardPalette;
   flipped: boolean;
   moveDots: boolean;
+  race?: RacePaths;
+  previewRoute?: readonly Cell[];
+  dragging: boolean;
 };
 
 const sides = [0, 1] as const;
@@ -36,6 +42,8 @@ function placeWall(graphics: Graphics, wall: Cell) {
 export class BoardView {
   private readonly app = new Application();
   private readonly layers = createLayers();
+  private readonly threads = new PathThreads();
+  private readonly shimmer = new Graphics();
   private readonly tweens = new Tweens();
   private readonly pawns = [new Graphics(), new Graphics()] as const;
   private readonly walls = new Map<string, { art: Graphics; appearance: string }>();
@@ -66,7 +74,8 @@ export class BoardView {
       });
     } catch (error) {
       this.layers.root.destroy({ children: true });
-      for (const graphics of [...this.pawns, this.cursor, this.ghost]) graphics.destroy();
+      this.threads.destroy();
+      for (const graphics of [...this.pawns, this.cursor, this.ghost, this.shimmer]) graphics.destroy();
       if (this.app.renderer) this.app.destroy(true, { children: true });
       throw error;
     }
@@ -77,7 +86,10 @@ export class BoardView {
     layers.pawns.addChild(...this.pawns);
     layers.grooveHighlights.addChild(this.cursor);
     layers.dragGhost.addChild(this.ghost);
+    layers.paths.addChild(this.threads.layer);
+    layers.fx.addChild(this.shimmer);
     if (this.destroyed) {
+      this.threads.destroy();
       app.destroy(true, { children: true });
       return;
     }
@@ -93,11 +105,15 @@ export class BoardView {
     this.observer.observe(this.mount);
     this.reconcile();
     this.resize();
+    if (this.threads.running) app.start();
+    this.reduced.addEventListener("change", this.updateMotion);
   }
 
   destroy() {
     this.destroyed = true;
     if (!this.started) return;
+    this.reduced.removeEventListener("change", this.updateMotion);
+    this.threads.destroy();
     this.observer?.disconnect();
     this.app.destroy(true, { children: true, texture: true, textureSource: true });
   }
@@ -107,9 +123,13 @@ export class BoardView {
     this.target = target;
     if (!this.started) return;
     this.reconcile();
-    this.app.render();
-    if (this.tweens.running) this.app.start();
+    // Coalesce pointer updates into the ticker’s next render.
+    this.app.start();
   }
+
+  private readonly updateMotion = () => {
+    if (this.state) this.update(this.state, this.target);
+  };
 
   private readonly resize = () => {
     const { width, height } = this.mount.getBoundingClientRect();
@@ -126,7 +146,8 @@ export class BoardView {
 
   private readonly advance = (ticker: Ticker) => {
     this.tweens.tick(ticker.deltaMS);
-    if (!this.tweens.running) this.app.stop();
+    this.threads.tick(ticker.deltaMS);
+    if (!this.tweens.running && !this.threads.running) this.app.stop();
   };
 
   private drawTerrain() {
@@ -184,18 +205,32 @@ export class BoardView {
     }
     if (state.game !== this.game || recolor) {
       const animate = this.game !== undefined && state.game.turnsPlayed > this.game.turnsPlayed;
+      if (!animate) {
+        this.tweens.cancel(this.shimmer);
+        this.shimmer.clear();
+      }
       this.reconcileWalls(state.game, animate, recolor);
       for (const side of sides) this.reconcilePawn(state.game, side, animate, recolor);
       this.game = state.game;
     }
     this.layers.root.rotation = state.flipped ? Math.PI : 0;
     for (const label of this.layers.coordinates.children) label.rotation = -this.layers.root.rotation;
+    this.threads.update(
+      state.race,
+      state.previewRoute,
+      state.game.turn,
+      this.palette,
+      state.dragging || Boolean(state.game.result) || this.reducedMotion(),
+    );
     this.reconcileOverlays(state);
   }
 
   private duration(milliseconds: number) {
-    const reduced = this.reduced.matches || this.mount.closest('[data-motion="off"]');
-    return milliseconds * (reduced ? motion.reducedFactor : 1);
+    return milliseconds * (this.reducedMotion() ? motion.reducedFactor : 1);
+  }
+
+  private reducedMotion() {
+    return this.reduced.matches || Boolean(this.mount.closest('[data-motion="off"]'));
   }
 
   private reconcilePawn(game: Game, side: Side, animate: boolean, recolor: boolean) {
@@ -251,7 +286,8 @@ export class BoardView {
       drawWall(art, wall.axis, this.palette, wall.owner, this.palette.sides[wall.owner], 1, wall.kind, wall);
       this.walls.set(key, { art, appearance });
       this.layers.walls.addChild(art);
-      if (animate) {
+      if (animate && this.game) {
+        this.keyWall(wall, this.game, game);
         art.scale.set(motion.dropScale);
         art.alpha = 0;
         this.tweens.start(
@@ -269,6 +305,29 @@ export class BoardView {
       piece.art.destroy();
       this.walls.delete(key);
     }
+  }
+
+  private keyWall(wall: Wall, previous: Game, game: Game) {
+    const rival = otherSide(wall.owner);
+    const detour = openRouteLength(game, rival) - openRouteLength(previous, rival);
+    if (detour < 4) return;
+    emitBoardEvent({ type: "keyWall", wall, detour });
+    placeWall(this.shimmer, wall);
+    const horizontal = wall.axis === "horizontal";
+    const length = PITCH * 2 - boardMetrics.wallEndGap;
+    const width = horizontal ? length : boardMetrics.wallThickness;
+    const height = horizontal ? boardMetrics.wallThickness : length;
+    this.shimmer
+      .clear()
+      .roundRect(-width / 2, -height / 2, width, height, boardMetrics.wallRadius)
+      .stroke({ color: this.palette.emberLight, width: pathArt.shimmerWidth });
+    this.shimmer.alpha = 1;
+    this.tweens.start(
+      this.shimmer,
+      { x: this.shimmer.x, y: this.shimmer.y, alpha: 0, scale: 1 },
+      this.duration(motion.keyWallMs),
+      motion.easeOutCubic,
+    );
   }
 
   private reconcileOverlays({ game, steps, selected, axis, moveDots }: BoardState) {

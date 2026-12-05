@@ -6,6 +6,7 @@ export const motion = {
   jumpMs: 240,
   dropMs: 220,
   invalidMs: 260,
+  keyWallMs: 600,
   dropScale: 1.08,
   reducedFactor: 0.3,
   easeOutBack: (t: number) => 1 + (backOvershoot + 1) * (t - 1) ** 3 + backOvershoot * (t - 1) ** 2,

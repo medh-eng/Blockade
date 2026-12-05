@@ -41,6 +41,7 @@ async function start() {
         screen: "match",
         match: new LocalMatch({ game, feedback: ui.message }),
         scenarioMode: true,
+        scenarioDraft: ui.draft,
       });
     }
     prepareNavigation(Boolean(selected));

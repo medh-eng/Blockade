@@ -27,3 +27,15 @@ export const boardMetrics = {
   pawnShadow: { x: 1, y: 13, width: 19, height: 9 },
   pawnHalo: { y: 1, radius: 24, rimRadius: 22, stroke: 1.3 },
 } as const;
+
+export const pathArt = {
+  lane: 5,
+  dotsPerCell: 4,
+  dotRadius: 1.8,
+  glowRadius: 3.5,
+  ownAlpha: 0.55,
+  rivalAlpha: 0.35,
+  previewAlpha: 0.9,
+  flowMs: 760,
+  shimmerWidth: 3,
+} as const;

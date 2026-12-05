@@ -1,9 +1,10 @@
 import { applyAction, createGame } from "@obelisk/engine";
+import type { WallDraft } from "../app/match/useWallPlacement";
 import type { Action, Axis, Game, RuleSet, WallType } from "@obelisk/engine";
 
 export type ScenarioState = {
   game: Game;
-  ui: { message: string; sound: false; motion: false };
+  ui: { message: string; sound: false; motion: false; draft?: WallDraft };
 };
 
 type Scenario = {
@@ -24,6 +25,7 @@ function scenario(
   description: string,
   actions: readonly Action[] = [],
   ruleSet: RuleSet["id"] = "classic",
+  draft?: WallDraft,
 ): Scenario {
   return {
     name,
@@ -36,7 +38,7 @@ function scenario(
         }
         return result.game;
       }, createGame({ ruleSet }));
-      return { game, ui: { message: description, sound: false, motion: false } };
+      return { game, ui: { message: description, sound: false, motion: false, draft } };
     },
   };
 }
@@ -87,6 +89,13 @@ export const SCENARIOS: readonly Scenario[] = [
     "Ember can cross this Phase Gate once.",
     [wall(7, 3, "horizontal", "gate"), move(1, 4)],
     "arsenal",
+  ),
+  scenario(
+    "drag-preview",
+    "This wall adds four steps to Tide’s route and one to Ember’s.",
+    [move(8, 5), wall(3, 6, "vertical"), wall(3, 1), move(1, 4), wall(0, 4, "vertical"), wall(1, 2)],
+    "arsenal",
+    { wall: { row: 1, col: 4, axis: "horizontal" }, kind: "stone" },
   ),
   scenario("near-win", "Move Ember to the north edge to win.", farEdgeApproach),
   scenario("victory", "Ember reached the opposite edge.", [...farEdgeApproach, move(0, 4)]),

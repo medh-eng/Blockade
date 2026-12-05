@@ -6,6 +6,7 @@ import { setThemePreference, watchSystemTheme } from "../theme/preference";
 import { defaultSettings } from "./settings";
 import type { Settings } from "./settings";
 import { createSettingsStorage, saveMatchRecord } from "./storage";
+import type { WallDraft } from "./match/useWallPlacement";
 import type { MatchSource } from "./match/MatchSource";
 
 export type Screen = "home" | "match" | "settings";
@@ -13,6 +14,7 @@ type AppState = {
   screen: Screen;
   match: MatchSource | null;
   scenarioMode: boolean;
+  scenarioDraft?: WallDraft;
   setup: SetupOptions;
   settings: Settings;
   changeScreen: (screen: Screen) => void;
@@ -32,6 +34,7 @@ export const useAppStore = create<AppState>((set) => ({
     settings: { ...settings, flipBoard: setup.flipBoard },
     match: new LocalMatch({ ...setup, onRecord: saveMatchRecord }),
     scenarioMode: false,
+    scenarioDraft: undefined,
   })),
   setSetting: (key, value) =>
     set(({ settings }) => (settings[key] === value ? {} : { settings: { ...settings, [key]: value } })),

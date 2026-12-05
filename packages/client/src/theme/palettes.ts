@@ -42,6 +42,8 @@ type UiPalette = {
   halo: string;
   shade: string;
   boardFrame: string;
+  detourGreen: string;
+  detourGold: string;
 };
 
 export type ThemeId = "obsidian" | "sandstone";
@@ -69,6 +71,8 @@ export const obsidian: Theme = {
     halo: "#19292d",
     shade: "#000a",
     boardFrame: "#324249",
+    detourGreen: "#91e2a7",
+    detourGold: "#ffd398",
   },
 };
 
@@ -116,6 +120,8 @@ export const sandstone: Theme = {
     halo: "#edddc3",
     shade: "#3e2c20a6",
     boardFrame: "#a58c6d",
+    detourGreen: "#285b35",
+    detourGold: "#75450c",
   },
 };
 
@@ -142,6 +148,8 @@ export function cssPalette({ board, ui }: Theme) {
     shade: ui.shade,
     clear: "transparent",
     "board-frame": ui.boardFrame,
+    "detour-green": ui.detourGreen,
+    "detour-gold": ui.detourGold,
     "brand-copper": hex(board.emberDark),
     "brand-mid": hex(board.emberFacet),
     "brand-light": hex(board.emberLight),

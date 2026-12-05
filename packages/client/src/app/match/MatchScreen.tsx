@@ -1,6 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { legalMoves, RULE_SETS, WALL_TYPES } from "@obelisk/engine";
 import type { Action, Game, Side } from "@obelisk/engine";
+import { orientPoint } from "../../board/geometry";
+import { groovePoint } from "../../board/snap";
+import { pathDelta, readRace } from "../../board/pathSight";
+import { RaceMeter } from "./RaceMeter";
 import { playCue } from "../../audio";
 import { REFUSALS, RULE_NAMES, SIDE_NAMES, WALL_NAMES } from "./LocalMatch";
 import type { MatchSource } from "./MatchSource";
@@ -78,6 +82,8 @@ function DuelSheet({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
+  const pathSight = useAppStore((state) => state.settings.pathSight);
+  const setSetting = useAppStore((state) => state.setSetting);
   useEffect(() => {
     ref.current?.showModal();
     cancelButton.current?.focus();
@@ -99,6 +105,10 @@ function DuelSheet({
           <label className="shell-button placement-setting">
             <input type="checkbox" checked={confirmPlacement} onChange={toggleConfirmPlacement} />
             Confirm dragged walls
+          </label>
+          <label className="shell-button placement-setting">
+            <input type="checkbox" checked={pathSight} onChange={() => setSetting("pathSight", !pathSight)} />
+            Path Sight
           </label>
           <button className="shell-button" type="button" onClick={onSettings}>
             Settings
@@ -166,9 +176,22 @@ export function MatchScreen({
   const { confirmPlacement, moveDots, leftHandedTray, reducedMotion } = settings;
   const setSetting = useAppStore((state) => state.setSetting);
   const flipped = Boolean((scenario ? flipBoard : settings.flipBoard) && game.turn === 1);
-  const placement = useWallPlacement(game, confirmPlacement, flipped, (wall, kind) =>
-    submit({ type: "wall", wall, kind }),
+  const scenarioDraft = useAppStore((state) => state.scenarioDraft);
+  const { pathSight } = settings;
+  const race = useMemo(() => readRace(game), [game]);
+  const steps = useMemo(() => legalMoves(game), [game]);
+  const placement = useWallPlacement(
+    game,
+    confirmPlacement,
+    flipped,
+    (wall, kind) => submit({ type: "wall", wall, kind }),
+    scenarioDraft,
   );
+  const preview = pathSight && placement.preview?.legal ? placement.preview : null;
+  const delta = preview && pathDelta(preview);
+  const badgeBounds = { left: 0, top: 0, width: 100, height: 100 };
+  const badge = placement.previewWall && groovePoint(badgeBounds, placement.previewWall);
+  const badgePoint = badge && orientPoint(badgeBounds, badge.x, badge.y, flipped);
   const { selected, axis } = placement;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const { result, ruleSet, turn } = game;
@@ -215,6 +238,7 @@ export function MatchScreen({
         <span className="quiet">Pass &amp; Play</span>
       </header>
       <PlayerBar side={1} game={game} clock={clock} />
+      <RaceMeter paths={race} turn={turn} />
       {!result && (
         <div className={`duel-status side-${turn}`} role="status" aria-atomic="true">
           <strong>{status}</strong>
@@ -233,7 +257,10 @@ export function MatchScreen({
             game={game}
             flipped={flipped}
             moveDots={moveDots}
-            steps={legalMoves(game)}
+            steps={steps}
+            race={pathSight ? race : undefined}
+            previewRoute={preview?.rivalPath}
+            dragging={Boolean(placement.ghost)}
             selected={selected}
             axis={axis}
             onMove={(to) => submit({ type: "move", to })}
@@ -243,6 +270,16 @@ export function MatchScreen({
             onCancel={placement.clear}
           />
         </Suspense>
+        {delta && badgePoint && (
+          <output
+            className="route-delta"
+            data-tone={delta.tone}
+            style={{ left: `${badgePoint.x}%`, top: `${badgePoint.y}%` }}
+          >
+            <span aria-label={`Rival plus ${delta.rival} steps`}>+{delta.rival}</span>
+            {delta.own > 0 && <small>You +{delta.own}</small>}
+          </output>
+        )}
         {placement.refusal && (
           <p className="placement-toast" role="alert">
             {REFUSALS[placement.refusal]}

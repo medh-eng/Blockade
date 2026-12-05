@@ -25,9 +25,11 @@ export function createLayers() {
     goalTint,
     coordinates,
     grooveHighlights,
+    paths,
     walls,
     moveDots,
     pawns,
+    fx,
     dragGhost,
   };
 }

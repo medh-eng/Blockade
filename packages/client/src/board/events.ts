@@ -1,4 +1,6 @@
-export type BoardEvent = { type: "grooveTick" };
+import type { Wall } from "@obelisk/engine";
+
+export type BoardEvent = { type: "grooveTick" } | { type: "keyWall"; wall: Wall; detour: number };
 export const boardEvents = new EventTarget();
 
 export function emitBoardEvent(event: BoardEvent) {

@@ -110,7 +110,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             <option value="sandstone">Sandstone</option>
           </select>
         </label>
-        <Toggle label="Path Sight" checked={settings.pathSight} onChange={toggle("pathSight")} disabled />
+        <Toggle label="Path Sight" checked={settings.pathSight} onChange={toggle("pathSight")} />
         <Toggle label="Move dots" checked={settings.moveDots} onChange={toggle("moveDots")} />
         <Toggle
           label="Confirm wall placement"

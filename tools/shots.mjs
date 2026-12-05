@@ -8,6 +8,7 @@ import { themes } from "../packages/client/src/theme/palettes.ts";
 import { verifyWallPlacement } from "./wall-drag.mjs";
 import { verifySettings } from "./settings.mjs";
 import { verifyClocks } from "./clocks.mjs";
+import { verifyPathSight } from "./path-sight.mjs";
 import { SCENARIOS } from "../packages/client/src/scenarios/index.ts";
 
 const output = new URL("../artifacts/shots/", import.meta.url);
@@ -89,6 +90,7 @@ try {
       }
       await takeShot(browser, address, "victory", theme, openingSizes[0]);
     }
+    await verifyPathSight(browser, address, phone);
     await verifySettings(browser, address, phone, output);
     await verifyClocks(browser, address, phone, output);
     await verifyThemes(browser, address, phone, output);

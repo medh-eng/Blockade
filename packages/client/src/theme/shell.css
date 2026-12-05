@@ -11,6 +11,10 @@
   --heading-row: 44px;
   --player-row: 56px;
   --status-row: 28px;
+  --race-row: 28px;
+  --race-track: 6px;
+  --race-transition: 240ms;
+  --route-badge-offset: 16px;
   --tray-row: 72px;
   --actions-row: 48px;
   --landscape-board-share: 0.62;
