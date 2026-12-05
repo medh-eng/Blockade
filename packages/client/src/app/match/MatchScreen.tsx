@@ -341,7 +341,7 @@ export function MatchScreen({
           onHome={onHome}
         />
       ) : (
-        <section className={`duel-tray side-${turn}`} aria-label="Wall tray">
+        <section className={`duel-tray duel-wall-tray side-${turn}`} aria-label="Wall tray">
           {kinds.map((kind) => (
             <button
               className="shell-button tray-button"

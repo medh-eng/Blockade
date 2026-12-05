@@ -502,6 +502,10 @@ a {
   }
 }
 
+.duel[data-motion="off"] .duel-clock[data-warning] {
+  animation: none;
+}
+
 .duel-result {
   grid-column: tray-start / tray-end;
   grid-row: tray-start / actions-end;
