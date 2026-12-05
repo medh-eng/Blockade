@@ -55,11 +55,9 @@ a {
   align-content: center;
   gap: var(--wide-gap);
   grid-template-columns: minmax(0, var(--panel-width));
-  padding: max(var(--panel-padding), env(safe-area-inset-top))
-    max(var(--panel-padding), env(safe-area-inset-right))
-    max(var(--panel-padding), env(safe-area-inset-bottom))
-    max(var(--panel-padding), env(safe-area-inset-left));
-  background: radial-gradient(ellipse at 50% 30%, var(--halo), var(--bg));
+  padding: max(var(--panel-padding), var(--inset-top)) max(var(--panel-padding), var(--inset-right))
+    max(var(--panel-padding), var(--inset-bottom)) max(var(--panel-padding), var(--inset-left));
+  background: var(--status-bar-background), radial-gradient(ellipse at 50% 30%, var(--halo), var(--bg));
 }
 .brand {
   display: flex;
@@ -142,10 +140,10 @@ a {
 }
 
 .duel {
-  --space-left: max(var(--gutter), env(safe-area-inset-left));
-  --space-right: max(var(--gutter), env(safe-area-inset-right));
-  --space-top: max(var(--gutter), env(safe-area-inset-top));
-  --space-bottom: max(var(--gutter), env(safe-area-inset-bottom));
+  --space-left: max(var(--gutter), var(--inset-left));
+  --space-right: max(var(--gutter), var(--inset-right));
+  --space-top: max(var(--gutter), var(--inset-top));
+  --space-bottom: max(var(--gutter), var(--inset-bottom));
   --hud-size: calc(
     var(--heading-row) + 2 * var(--player-row) + var(--status-row) + var(--tray-row) + var(--actions-row)
   );
@@ -167,7 +165,7 @@ a {
   block-size: 100dvh;
   overflow: hidden;
   padding: var(--space-top) var(--space-right) var(--space-bottom) var(--space-left);
-  background: radial-gradient(ellipse at top, var(--halo), var(--bg) 60%);
+  background: var(--status-bar-background), radial-gradient(ellipse at top, var(--halo), var(--bg) 60%);
 }
 .duel-heading {
   grid-area: heading;

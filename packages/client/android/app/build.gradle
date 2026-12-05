@@ -1,14 +1,17 @@
 apply plugin: 'com.android.application'
 
+def obeliskVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../../../package.json')).version
+def obeliskBuild = providers.environmentVariable('GITHUB_RUN_NUMBER').orElse('1').get().toInteger()
+
 android {
-    namespace = "com.obelisk.playtest"
+    namespace = "com.medhaneeka.obelisk"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.obelisk.playtest"
+        applicationId "com.medhaneeka.obelisk"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode obeliskBuild
+        versionName obeliskVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="ember" x2="0" y2="1">
+      <stop stop-color="#ffd398"/>
+      <stop offset="1" stop-color="#f5ac63"/>
+    </linearGradient>
+    <linearGradient id="tide" x2="1" y2="0">
+      <stop stop-color="#2a827a"/>
+      <stop offset="1" stop-color="#78e1ce" stop-opacity=".35"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0h1024v1024H0z" fill="#0c1013"/>
+  <path d="M187 754l151-108 505 68-148 108v19L187 773z" fill="#111b1f"/>
+  <path d="M187 754l151-108 505 68-148 108z" fill="#253237"/>
+  <path d="M266 742l83-60 417 56-83 60z" fill="#0a1114"/>
+  <path d="M405 724l106-53 265 48-76 50z" fill="url(#tide)"/>
+  <path d="M407 706l21-337 82-157 87 155 20 320-108 60z" fill="url(#ember)"/>
+  <path d="M510 212l48 169-49 366 108-60-20-320z" fill="#c8703e"/>
+  <path d="M510 212l48 169-75 41-55-53z" fill="#ffd398"/>
+  <path d="M558 381l39-14 20 320-108 60z" fill="#9b4c2e"/>
+  <path d="M510 212l-27 210-76 284 21-337z" fill="#ffd398" opacity=".38"/>
+</svg>

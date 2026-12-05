@@ -31,3 +31,10 @@ The APK must feel like a real app: the right name and icon, no white flash, a ba
 ## Pon's phone check
 
 Install the APK. Check the icon on your home screen, open it (no white flash), press back in a match, and leave the phone untouched for 2 minutes mid-game: the screen should stay on.
+
+## Build and verification
+
+- The build uses `com.medhaneeka.obelisk`, as recorded in publishing decision D-010 (PR #21).
+- Regenerate the Android artwork with `npm run android:assets -w @obelisk/client`.
+- Debug builds use the root package version and `GITHUB_RUN_NUMBER`. Local builds use version code `1`.
+- `npm run shots` verifies Back from Settings, both choices on the match prompt, resuming a match, and the native wake-lock calls in Chromium with a mocked Capacitor bridge. The four acceptance items also need a phone check.

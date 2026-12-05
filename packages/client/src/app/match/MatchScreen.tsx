@@ -5,12 +5,21 @@ import { playCue } from "../../audio";
 import { REFUSALS, RULE_NAMES, SIDE_NAMES, WALL_NAMES } from "./LocalMatch";
 import type { MatchSource } from "./MatchSource";
 import { useAppStore } from "../store";
+import { useAndroidBack } from "../androidShell";
+import { useMatchWakeLock } from "./useMatchWakeLock";
 import { useWallPlacement } from "./useWallPlacement";
 
 const Board = lazy(() =>
   import("../../board/BoardCanvas").then(({ BoardCanvas }) => ({ default: BoardCanvas })),
 );
-type Sheet = "menu" | "rules" | "resign";
+type Sheet = "menu" | "rules" | "resign" | "leave";
+
+const sheetTitles: Record<Sheet, string> = {
+  menu: "Match menu",
+  rules: "How to play",
+  resign: "Resign this duel?",
+  leave: "Leave match?",
+};
 
 function PlayerBar({ side, game }: { side: Side; game: Game }) {
   const stock = game.players[side].stock;
@@ -60,10 +69,11 @@ function DuelSheet({
   toggleConfirmPlacement: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const cancelButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     ref.current?.showModal();
+    cancelButton.current?.focus();
   }, []);
-  const title = sheet === "menu" ? "Match menu" : sheet === "rules" ? "How to play" : "Resign this duel?";
   return (
     <dialog
       className="duel-sheet"
@@ -74,7 +84,7 @@ function DuelSheet({
         close();
       }}
     >
-      <h2 id="sheet-title">{title}</h2>
+      <h2 id="sheet-title">{sheetTitles[sheet]}</h2>
       {sheet === "menu" && (
         <>
           <label className="shell-button placement-setting">
@@ -111,7 +121,12 @@ function DuelSheet({
           </button>
         </>
       )}
-      <button className="shell-button" type="button" autoFocus onClick={close}>
+      {sheet === "leave" && (
+        <button className="shell-button" type="button" onClick={onHome}>
+          Leave match
+        </button>
+      )}
+      <button className="shell-button" type="button" ref={cancelButton} onClick={close}>
         {sheet === "rules" ? "Close" : "Keep playing"}
       </button>
     </dialog>
@@ -138,6 +153,13 @@ export function MatchScreen({
   const { selected, axis } = placement;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const { result, ruleSet, turn } = game;
+  useMatchWakeLock(result === null);
+  useAndroidBack(() => {
+    if (useAppStore.getState().screen === "match") {
+      placement.clear();
+      setSheet((open) => (open ? null : "leave"));
+    }
+  });
   const kinds = WALL_TYPES.filter((kind) => RULE_SETS[ruleSet].stock[kind] > 0);
   const stock = game.players[turn].stock;
   const status = result
