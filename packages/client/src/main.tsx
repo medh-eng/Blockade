@@ -10,6 +10,9 @@ import { App, prepareNavigation } from "./app/App";
 import { LocalMatch } from "./app/match/LocalMatch";
 import { useAppStore } from "./app/store";
 import { SCENARIOS } from "./scenarios/index";
+import { initializeTheme } from "./theme/preference";
+
+initializeTheme();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Obelisk root element is missing.");

@@ -54,7 +54,7 @@ When two PRs touch the same file, merge one, then ask the other agent to rebase.
 | P1-06 | [AudioEngine v2: buses, cue registry, file override](P1-06-audio-engine.md)                              | P1-01               | M    | medium     | todo   |
 | P1-07 | [Adaptive three-layer music](P1-07-adaptive-music.md)                                                    | P1-06               | M    | medium     | todo   |
 | P1-08 | [Haptics](P1-08-haptics.md)                                                                              | P1-01               | S    | easy       | todo   |
-| P1-09 | [Themes: Obsidian and Sandstone](P1-09-themes.md)                                                        | P1-02               | M    | medium     | todo   |
+| P1-09 | [Themes: Obsidian and Sandstone](P1-09-themes.md)                                                        | P1-02               | M    | medium     | review |
 | P1-10 | [Clocks, Pass & Play polish, resign, result card, rematch](P1-10-clocks-result.md)                       | P1-01               | M    | medium     | todo   |
 | P1-11 | [Settings screen and storage](P1-11-settings.md)                                                         | P1-01               | S    | easy       | todo   |
 | P1-12 | [Android shell polish: app id, icon, splash, back button, keep awake](P1-12-android-shell.md)            | P1-01               | M    | medium     | review |

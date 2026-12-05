@@ -4,6 +4,7 @@ import { useAndroidBack, useAndroidSystemBars } from "./androidShell";
 import { RULE_NAMES } from "./match/LocalMatch";
 import { MatchScreen } from "./match/MatchScreen";
 import { useAppStore } from "./store";
+import { ThemePicker } from "../theme/ThemePicker";
 import type { Screen } from "./store";
 
 const marker = "obeliskScreen";
@@ -104,6 +105,7 @@ function Settings() {
       <Brand />
       <section className="launcher-panel" aria-labelledby="settings-title">
         <h1 id="settings-title">Settings</h1>
+        <ThemePicker />
         <button
           className="shell-button"
           type="button"

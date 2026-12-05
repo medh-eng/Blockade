@@ -7,6 +7,7 @@ import type { MatchSource } from "./MatchSource";
 import { useAppStore } from "../store";
 import { useAndroidBack } from "../androidShell";
 import { useMatchWakeLock } from "./useMatchWakeLock";
+import { ThemePicker } from "../../theme/ThemePicker";
 import { useWallPlacement } from "./useWallPlacement";
 
 const Board = lazy(() =>
@@ -87,6 +88,7 @@ function DuelSheet({
       <h2 id="sheet-title">{sheetTitles[sheet]}</h2>
       {sheet === "menu" && (
         <>
+          <ThemePicker />
           <label className="shell-button placement-setting">
             <input type="checkbox" checked={confirmPlacement} onChange={toggleConfirmPlacement} />
             Confirm dragged walls

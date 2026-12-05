@@ -13,6 +13,7 @@ The board is a carved slab of dark stone. Pawns are crystal obelisks that hold l
 ### 1.1 Themes (launch = 2)
 
 Themes are data: `packages/client/src/theme/*.ts` exports a `Theme` object of tokens. No colour literals are allowed outside theme files.
+The first run follows the device’s light or dark appearance. An explicit choice in Settings or the match menu is saved on that device and updates the board immediately. The screenshot harness can select a palette with `?theme=obsidian` or `?theme=sandstone`. Sandstone uses darker accent text than its pawn colors to preserve contrast in bright layouts.
 
 **Obsidian (hero, default)**
 
