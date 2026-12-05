@@ -8,41 +8,44 @@ import "./style.css";
 import { createRoot } from "react-dom/client";
 import { App, prepareNavigation } from "./app/App";
 import { LocalMatch } from "./app/match/LocalMatch";
-import { useAppStore } from "./app/store";
+import { initializeSettings, useAppStore } from "./app/store";
 import { SCENARIOS } from "./scenarios/index";
-import { initializeTheme } from "./theme/preference";
-
-initializeTheme();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Obelisk root element is missing.");
+const view = createRoot(root);
 const requested = new URLSearchParams(window.location.search).get("scenario");
 const selected = SCENARIOS.find(({ name }) => name === requested);
 
-if (requested !== null && !selected) {
-  createRoot(root).render(
-    <main className="launcher">
-      <section className="launcher-panel">
-        <h1>Unknown scenario</h1>
-        <ul className="scenario-list">
-          {SCENARIOS.map(({ name, description }) => (
-            <li key={name}>
-              <a href={`?scenario=${name}`}>{name}</a> · {description}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>,
-  );
-} else {
-  if (selected) {
-    const { game, ui } = selected.build();
-    useAppStore.setState({
-      screen: "match",
-      match: new LocalMatch({ game, feedback: ui.message }),
-      scenarioMode: true,
-    });
+async function start() {
+  await initializeSettings();
+  if (requested !== null && !selected) {
+    view.render(
+      <main className="launcher">
+        <section className="launcher-panel">
+          <h1>Unknown scenario</h1>
+          <ul className="scenario-list">
+            {SCENARIOS.map(({ name, description }) => (
+              <li key={name}>
+                <a href={`?scenario=${name}`}>{name}</a> · {description}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>,
+    );
+  } else {
+    if (selected) {
+      const { game, ui } = selected.build();
+      useAppStore.setState({
+        screen: "match",
+        match: new LocalMatch({ game, feedback: ui.message }),
+        scenarioMode: true,
+      });
+    }
+    prepareNavigation(Boolean(selected));
+    view.render(<App />);
   }
-  prepareNavigation(Boolean(selected));
-  createRoot(root).render(<App />);
 }
+
+void start();

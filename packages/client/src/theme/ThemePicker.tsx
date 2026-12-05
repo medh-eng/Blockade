@@ -1,9 +1,10 @@
 import { themes } from "./palettes";
 import { useTheme } from "./preference";
+import { useAppStore } from "../app/store";
 
 export function ThemePicker() {
   const themeId = useTheme((state) => state.themeId);
-  const selectTheme = useTheme((state) => state.selectTheme);
+  const setSetting = useAppStore((state) => state.setSetting);
   return (
     <fieldset className="theme-picker">
       <legend>Theme</legend>
@@ -13,7 +14,7 @@ export function ThemePicker() {
           className="shell-button"
           type="button"
           aria-pressed={themeId === id}
-          onClick={() => selectTheme(id)}
+          onClick={() => setSetting("theme", id)}
         >
           {name}
         </button>

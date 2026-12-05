@@ -2,14 +2,24 @@ type Cue = "step" | "wall" | "detour" | "invalid" | "victory";
 
 let context: AudioContext | undefined;
 let bus: GainNode | undefined;
+const masterGain = 0.23;
+let soundOn = true;
+let volume = 1;
+
+export function configureSound(enabled: boolean, effectsVolume: number) {
+  soundOn = enabled;
+  volume = effectsVolume;
+  if (bus) bus.gain.value = soundOn ? masterGain * volume : 0;
+}
 
 export function playCue(cue: Cue) {
+  if (!soundOn || volume === 0) return;
   if (typeof window.AudioContext !== "function") return;
   try {
     context ??= new AudioContext();
     if (!bus) {
       bus = context.createGain();
-      bus.gain.value = 0.23;
+      bus.gain.value = masterGain * volume;
       bus.connect(context.destination);
     }
     if (context.state === "suspended") void context.resume().catch(() => undefined);

@@ -6,6 +6,7 @@ import { verifyAndroidShell, verifyWebWakeLock } from "./android-shell.mjs";
 import { verifyThemes } from "./themes.mjs";
 import { themes } from "../packages/client/src/theme/palettes.ts";
 import { verifyWallPlacement } from "./wall-drag.mjs";
+import { verifySettings } from "./settings.mjs";
 import { verifyClocks } from "./clocks.mjs";
 import { SCENARIOS } from "../packages/client/src/scenarios/index.ts";
 
@@ -88,6 +89,7 @@ try {
       }
       await takeShot(browser, address, "victory", theme, openingSizes[0]);
     }
+    await verifySettings(browser, address, phone, output);
     await verifyClocks(browser, address, phone, output);
     await verifyThemes(browser, address, phone, output);
     await verifyAndroidShell(browser, address, phone, output);

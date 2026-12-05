@@ -20,6 +20,7 @@ export type BoardState = {
   pendingWall?: WallAnchor;
   palette: BoardPalette;
   flipped: boolean;
+  moveDots: boolean;
 };
 
 const sides = [0, 1] as const;
@@ -270,9 +271,10 @@ export class BoardView {
     }
   }
 
-  private reconcileOverlays({ game, steps, selected, axis }: BoardState) {
+  private reconcileOverlays({ game, steps, selected, axis, moveDots }: BoardState) {
     const target = this.target;
     const accent = this.palette.sides[game.turn];
+    this.layers.moveDots.visible = moveDots;
     const available = selected ? [] : steps;
     const keys = new Set(available.map(cellKey));
     for (const [key, dot] of this.dots) dot.visible = keys.has(key);

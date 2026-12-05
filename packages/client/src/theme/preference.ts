@@ -2,24 +2,11 @@ import { create } from "zustand";
 import { cssPalette, themes } from "./palettes";
 import type { ThemeId } from "./palettes";
 
-const preferenceKey = "obelisk.theme";
+type ThemePreference = ThemeId | "system";
+const systemTheme = matchMedia("(prefers-color-scheme: light)");
 
-function readTheme(value: string | null): ThemeId | null {
-  return value === "obsidian" || value === "sandstone" ? value : null;
-}
-
-function preferredTheme(): ThemeId {
-  const preview = readTheme(new URLSearchParams(location.search).get("theme"));
-  if (preview) return preview;
-
-  try {
-    const stored = readTheme(localStorage.getItem(preferenceKey));
-    if (stored) return stored;
-  } catch {
-    // Match the device if storage is unavailable.
-  }
-
-  return matchMedia("(prefers-color-scheme: light)").matches ? "sandstone" : "obsidian";
+function activeTheme(preference: ThemePreference): ThemeId {
+  return preference === "system" ? (systemTheme.matches ? "sandstone" : "obsidian") : preference;
 }
 
 function applyTheme(id: ThemeId) {
@@ -32,24 +19,26 @@ function applyTheme(id: ThemeId) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", palette.bg);
 }
 
-export const useTheme = create<{ themeId: ThemeId; selectTheme: (themeId: ThemeId) => void }>((set) => ({
-  themeId: preferredTheme(),
-  selectTheme(themeId) {
-    applyTheme(themeId);
-    const url = new URL(location.href);
-    if (url.searchParams.has("theme")) {
-      url.searchParams.set("theme", themeId);
-      history.replaceState(history.state, "", url);
-    }
-    try {
-      localStorage.setItem(preferenceKey, themeId);
-    } catch {
-      // The selection still applies for this session.
-    }
-    set({ themeId });
-  },
-}));
+export const useTheme = create<{ themeId: ThemeId }>(() => ({ themeId: activeTheme("system") }));
 
-export function initializeTheme() {
-  applyTheme(useTheme.getState().themeId);
+export function setThemePreference(preference: ThemePreference, initial = false) {
+  const url = new URL(location.href);
+  const preview = url.searchParams.get("theme");
+  const themeId = initial && (preview === "obsidian" || preview === "sandstone")
+    ? preview
+    : activeTheme(preference);
+  if (!initial && preview !== null) {
+    url.searchParams.set("theme", themeId);
+    history.replaceState(history.state, "", url);
+  }
+  applyTheme(themeId);
+  useTheme.setState({ themeId });
+}
+
+export function watchSystemTheme(current: () => ThemePreference) {
+  systemTheme.addEventListener("change", () => {
+    if (current() === "system" && !new URLSearchParams(location.search).has("theme")) {
+      setThemePreference("system");
+    }
+  });
 }

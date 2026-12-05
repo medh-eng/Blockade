@@ -523,3 +523,91 @@ a {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gap);
 }
+.settings-screen {
+  align-content: start;
+}
+
+.settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.settings-heading h1 {
+  font: 700 var(--display-size)/1 var(--display);
+}
+
+.settings-section h2 {
+  font: 700 1.45rem/1 var(--display);
+}
+
+.setting-toggle,
+.setting-select {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap);
+  text-align: start;
+}
+
+.setting-toggle strong,
+.setting-value {
+  font-size: var(--small);
+  color: var(--quiet);
+}
+
+.setting-toggle[aria-checked="true"] {
+  border-color: var(--mint);
+}
+
+.setting-volume {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--gap);
+  padding-inline: var(--gap);
+}
+
+.setting-volume input {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  min-block-size: var(--touch);
+  margin: 0;
+  accent-color: var(--mint);
+}
+
+.settings-section summary {
+  min-block-size: var(--touch);
+  align-content: center;
+  cursor: pointer;
+}
+
+.settings-section ul {
+  padding-inline-start: var(--panel-padding);
+  margin-block: var(--gap);
+}
+
+.duel[data-left-handed="true"] .duel-wall-tray {
+  justify-self: start;
+  inline-size: min(100%, var(--left-tray-width));
+}
+
+.duel[data-left-handed="true"] .duel-wall-tray:has(.tray-button:only-child) {
+  inline-size: min(100%, var(--left-stone-width));
+}
+
+@media (orientation: landscape) {
+  .duel[data-left-handed="true"] {
+    grid-template:
+      ". board" minmax(0, 1fr)
+      "heading board" var(--heading-row)
+      "rival board" var(--player-row)
+      "status board" var(--status-row)
+      "player board" var(--player-row)
+      "tray board" var(--tray-row)
+      "actions board" var(--actions-row)
+      ". board" minmax(0, 1fr)
+      / minmax(0, var(--rail-width)) var(--board-side);
+  }
+}

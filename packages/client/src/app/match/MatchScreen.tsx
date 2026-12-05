@@ -61,6 +61,7 @@ function DuelSheet({
   close,
   showRules,
   onHome,
+  onSettings,
   onResign,
   confirmPlacement,
   toggleConfirmPlacement,
@@ -70,6 +71,7 @@ function DuelSheet({
   close: () => void;
   showRules: () => void;
   onHome: () => void;
+  onSettings: () => void;
   onResign: () => void;
   confirmPlacement: boolean;
   toggleConfirmPlacement: () => void;
@@ -98,6 +100,9 @@ function DuelSheet({
             <input type="checkbox" checked={confirmPlacement} onChange={toggleConfirmPlacement} />
             Confirm dragged walls
           </label>
+          <button className="shell-button" type="button" onClick={onSettings}>
+            Settings
+          </button>
           <button className="shell-button" type="button" onClick={showRules}>
             How to play
           </button>
@@ -142,14 +147,14 @@ function DuelSheet({
 
 export function MatchScreen({
   source,
-  sound,
   scenario,
   onHome,
+  onSettings,
 }: {
   source: MatchSource;
-  sound: boolean;
   scenario: boolean;
   onHome: () => void;
+  onSettings: () => void;
 }) {
   const { game, feedback, clock, flipBoard, elapsedMs } = useSyncExternalStore(
     source.subscribe,
@@ -157,9 +162,10 @@ export function MatchScreen({
     source.state,
   );
   useMatchClock(source, Boolean(clock && !game.result));
-  const flipped = Boolean(flipBoard && game.turn === 1);
-  const confirmPlacement = useAppStore((state) => state.settings.confirmPlacement);
-  const toggleConfirmPlacement = useAppStore((state) => state.toggleConfirmPlacement);
+  const settings = useAppStore((state) => state.settings);
+  const { confirmPlacement, moveDots, leftHandedTray, reducedMotion } = settings;
+  const setSetting = useAppStore((state) => state.setSetting);
+  const flipped = Boolean((scenario ? flipBoard : settings.flipBoard) && game.turn === 1);
   const placement = useWallPlacement(game, confirmPlacement, flipped, (wall, kind) =>
     submit({ type: "wall", wall, kind }),
   );
@@ -181,7 +187,7 @@ export function MatchScreen({
     if (result || sheet) return;
     if (source.submit(action)) placement.clear();
     const cue = source.state().cue;
-    if (sound && !scenario && cue) playCue(cue);
+    if (!scenario && cue) playCue(cue);
   }
 
   function rematch() {
@@ -192,14 +198,15 @@ export function MatchScreen({
 
   const boardHelp = selected
     ? `Tap a groove twice to place a ${axis} wall. Keyboard arrows to aim, Enter twice to place, R to rotate, Escape to cancel.`
-    : "Tap a marked cell to move. Keyboard arrows to aim and Enter to move.";
+    : `${moveDots ? "Tap a marked cell" : "Tap a legal destination"} to move. Keyboard arrows to aim and Enter to move.`;
 
   return (
     <main
       className="duel"
       data-screen="match"
       data-flipped={flipped}
-      data-motion={scenario ? "off" : undefined}
+      data-motion={scenario || reducedMotion ? "off" : undefined}
+      data-left-handed={leftHandedTray}
       aria-label={`${RULE_NAMES[ruleSet]} duel`}
     >
       <header className="duel-heading">
@@ -225,6 +232,7 @@ export function MatchScreen({
           <Board
             game={game}
             flipped={flipped}
+            moveDots={moveDots}
             steps={legalMoves(game)}
             selected={selected}
             axis={axis}
@@ -340,7 +348,8 @@ export function MatchScreen({
           showRules={() => setSheet("rules")}
           onHome={onHome}
           confirmPlacement={confirmPlacement}
-          toggleConfirmPlacement={toggleConfirmPlacement}
+          toggleConfirmPlacement={() => setSetting("confirmPlacement", !confirmPlacement)}
+          onSettings={onSettings}
           onResign={() => {
             placement.clear();
             source.resign();

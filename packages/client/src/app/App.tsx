@@ -4,7 +4,7 @@ import { useAndroidBack, useAndroidSystemBars } from "./androidShell";
 import { MatchSetup } from "./match/MatchSetup";
 import { MatchScreen } from "./match/MatchScreen";
 import { useAppStore } from "./store";
-import { ThemePicker } from "../theme/ThemePicker";
+import { SettingsScreen } from "./SettingsScreen";
 import type { Screen } from "./store";
 
 const marker = "obeliskScreen";
@@ -23,7 +23,7 @@ export function prepareNavigation(scenario: boolean) {
 }
 
 function enter(screen: Exclude<Screen, "home">) {
-  if (useAppStore.getState().screen === "home") {
+  if (useAppStore.getState().screen !== screen) {
     window.history.pushState({ [marker]: screen }, "", homeUrl());
   }
   useAppStore.getState().changeScreen(screen);
@@ -48,6 +48,7 @@ function Brand() {
 
 function Home() {
   const setup = useAppStore((state) => state.setup);
+  const flipBoard = useAppStore((state) => state.settings.flipBoard);
   const [setupOpen, setSetupOpen] = useState(false);
   const startDuel = useAppStore((state) => state.startDuel);
   const match = useAppStore((state) => state.match);
@@ -74,7 +75,7 @@ function Home() {
       </section>
       {setupOpen && (
         <MatchSetup
-          options={setup}
+          options={{ ...setup, flipBoard }}
           onClose={() => setSetupOpen(false)}
           onStart={(options) => {
             startDuel(options);
@@ -86,43 +87,21 @@ function Home() {
   );
 }
 
-function Settings() {
-  const sound = useAppStore((state) => state.settings.sound);
-  const toggleSound = useAppStore((state) => state.toggleSound);
-  return (
-    <main className="launcher" data-screen="settings">
-      <Brand />
-      <section className="launcher-panel" aria-labelledby="settings-title">
-        <h1 id="settings-title">Settings</h1>
-        <ThemePicker />
-        <button
-          className="shell-button"
-          type="button"
-          role="switch"
-          aria-checked={sound}
-          onClick={toggleSound}
-        >
-          Sound {sound ? "on" : "off"}
-        </button>
-        <button className="shell-button" type="button" onClick={goHome}>
-          Home
-        </button>
-      </section>
-    </main>
-  );
-}
-
 export function App() {
   const screen = useAppStore((state) => state.screen);
   const match = useAppStore((state) => state.match);
   const scenarioMode = useAppStore((state) => state.scenarioMode);
-  const sound = useAppStore((state) => state.settings.sound);
 
   useAndroidSystemBars();
   useAndroidBack(() => {
     const current = useAppStore.getState().screen;
     if (current === "settings") goHome();
     if (current === "home") {
+      const setup = document.querySelector("dialog[open]");
+      if (setup) {
+        setup.dispatchEvent(new Event("cancel", { cancelable: true }));
+        return;
+      }
       void NativeApp.exitApp().catch((error: unknown) => console.error("Could not exit Obelisk", error));
     }
   });
@@ -137,8 +116,8 @@ export function App() {
     return () => window.removeEventListener("popstate", restore);
   }, []);
 
-  if (screen === "settings") return <Settings />;
+  if (screen === "settings") return <SettingsScreen onBack={goHome} />;
   if (screen === "match" && match)
-    return <MatchScreen source={match} sound={sound} scenario={scenarioMode} onHome={goHome} />;
+    return <MatchScreen source={match} scenario={scenarioMode} onHome={goHome} onSettings={() => enter("settings")} />;
   return <Home />;
 }

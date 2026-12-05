@@ -38,4 +38,6 @@
 
   --clock-low-period: 1s;
   --clock-critical-period: 500ms;
+  --left-tray-width: 320px;
+  --left-stone-width: 168px;
 }
