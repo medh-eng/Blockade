@@ -6,12 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "android:assets": "capacitor-assets generate --android --iconBackgroundColor '#0c1013' --iconBackgroundColorDark '#0c1013' --splashBackgroundColor '#0c1013' --splashBackgroundColorDark '#0c1013'"
   },
   "dependencies": {
+    "@capacitor-community/keep-awake": "^8.0.1",
     "@capacitor/android": "8.6.3",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "8.6.3",
+    "@capacitor/status-bar": "^8.0.4",
     "@fontsource/barlow-condensed": "^5.2.8",
     "@fontsource/space-grotesk": "^5.2.10",
     "@obelisk/engine": "0.1.0",
@@ -21,6 +24,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "8.6.3",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

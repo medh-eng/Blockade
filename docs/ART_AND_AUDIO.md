@@ -143,3 +143,5 @@ Haptics are on by default and can be turned off in Settings.
 ## 6. App icon and store look
 
 The icon is a single crystal obelisk (Ember amber) casting a teal shadow across a stone groove, on Obsidian black. It must still read clearly at 48 px. Store screenshots are generated from the app's scenario mode (task P4-06). Never use rivals' icons, colours or layout styles.
+
+The Android source artwork is `packages/client/assets/icon.svg`. Run `npm run android:assets -w @obelisk/client` to regenerate the launcher icons and splash resources. The Android launch window and the initial WebView both use the Obsidian background.

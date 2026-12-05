@@ -2,6 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { preview } from "vite";
+import { verifyAndroidShell, verifyWebWakeLock } from "./android-shell.mjs";
 import { verifyWallPlacement } from "./wall-drag.mjs";
 import { SCENARIOS } from "../packages/client/src/scenarios/index.ts";
 
@@ -77,6 +78,8 @@ try {
       await takeShot(browser, address, name, phone);
     }
     await verifyWallPlacement(browser, address, phone, output);
+    await verifyAndroidShell(browser, address, phone, output);
+    await verifyWebWakeLock(browser, address, phone);
     for (const viewport of openingSizes) {
       await takeShot(browser, address, "opening", viewport);
     }

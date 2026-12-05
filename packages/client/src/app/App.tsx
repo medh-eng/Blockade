@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { App as NativeApp } from "@capacitor/app";
-import { Capacitor } from "@capacitor/core";
+import { useAndroidBack, useAndroidSystemBars } from "./androidShell";
 import { RULE_NAMES } from "./match/LocalMatch";
 import { MatchScreen } from "./match/MatchScreen";
 import { useAppStore } from "./store";
@@ -127,6 +127,15 @@ export function App() {
   const scenarioMode = useAppStore((state) => state.scenarioMode);
   const sound = useAppStore((state) => state.settings.sound);
 
+  useAndroidSystemBars();
+  useAndroidBack(() => {
+    const current = useAppStore.getState().screen;
+    if (current === "settings") goHome();
+    if (current === "home") {
+      void NativeApp.exitApp().catch((error: unknown) => console.error("Could not exit Obelisk", error));
+    }
+  });
+
   useEffect(() => {
     const restore = (event: PopStateEvent) => {
       const state = useAppStore.getState();
@@ -134,11 +143,7 @@ export function App() {
       state.changeScreen(next === "settings" || (next === "match" && state.match) ? next : "home");
     };
     window.addEventListener("popstate", restore);
-    const listener = Capacitor.isNativePlatform() ? NativeApp.addListener("backButton", goHome) : null;
-    return () => {
-      window.removeEventListener("popstate", restore);
-      if (listener) void listener.then((handle) => handle.remove());
-    };
+    return () => window.removeEventListener("popstate", restore);
   }, []);
 
   if (screen === "settings") return <Settings />;
